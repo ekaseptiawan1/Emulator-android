@@ -5,7 +5,7 @@ BASE="${ANDROIDVM_HOME:-${HOME}/AndroidVM}"
 ISO_DIR="$BASE/ISO"
 
 echo "=== AndroidVM Guest Image Inspector (read-only) ==="
-mkdir -p "$ISO_DIR"
+if [[ ! -d "$ISO_DIR" ]]; then echo "Folder ISO belum tersedia: $ISO_DIR"; exit 1; fi
 if [[ $# -gt 1 ]]; then
   echo "Penggunaan: bash guest-image-check.sh [nama-file.iso]"
   exit 2
@@ -15,7 +15,13 @@ if [[ $# -eq 1 ]]; then
   NAME="$1"
 else
   echo "ISO yang tersedia:"
-  find "$ISO_DIR" -maxdepth 1 -type f -iname '*.iso' -printf ' - %f\n' 2>/dev/null || true
+  found=0
+  for candidate in "$ISO_DIR"/*.iso "$ISO_DIR"/*.ISO; do
+    [[ -f "$candidate" ]] || continue
+    printf ' - %s\n' "$(basename "$candidate")"
+    found=1
+  done
+  [[ "$found" -eq 1 ]] || echo "Belum ada file ISO."
   read -r -p "Nama file ISO (tanpa path): " NAME
 fi
 
