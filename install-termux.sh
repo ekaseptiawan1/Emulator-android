@@ -8,7 +8,7 @@ else
   cd "$HOME/Emulator-android" && git pull
 fi
 mkdir -p "$HOME/AndroidVM"
-for f in vm-manager.sh device-check.sh dashboard.sh qemu-runner.sh; do cp "$HOME/Emulator-android/$f" "$HOME/AndroidVM/$f"; done
+for f in vm-manager.sh device-check.sh dashboard.sh qemu-runner.sh qemu-check.sh; do cp "$HOME/Emulator-android/$f" "$HOME/AndroidVM/$f"; done
 chmod +x "$HOME/AndroidVM/"*.sh
 echo "Install helper selesai. Jalankan: bash ~/AndroidVM/dashboard.sh"
-echo "Runner ISO memerlukan qemu-system-x86_64 yang mungkin belum tersedia pada Termux."
+echo "Runner ISO memerlukan QEMU system binary yang mungkin belum tersedia."
