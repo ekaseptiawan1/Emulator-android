@@ -26,3 +26,6 @@ GUI dapat membuat profil/disk, melihat inventaris, dan menghapus profil. Disk vi
 ```bash
 bash ~/AndroidVM/dashboard.sh
 ```
+
+
+## Display runtime readiness check\n\nMenu dashboard pilihan 8 menjalankan `runtime-check.sh` untuk mendeteksi binary QEMU dan backend display yang terdeteksi. Pemeriksaan ini tidak menjalankan guest OS.\n
