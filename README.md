@@ -83,7 +83,7 @@ Helper `cloud-install.sh` menyiapkan dependensi dan helper proyek pada server De
 
 GUI Termux memakai `~/AndroidVM` dan port `8765`; jalankan `bash ~/AndroidVM/gui-launch.sh`.
 
-GUI Cloud memakai `ANDROIDVM_HOME` (default `/var/lib/AndroidVM`) dan port `8766`; jalankan `bash /var/lib/AndroidVM/cloud-gui-launch.sh`. Bind default cloud hanya ke `127.0.0.1`, bukan IP publik. Panel hanya untuk akses lokal atau tunnel yang dikelola administrator. Script launcher cloud merujuk ke `/opt/Emulator-android/gui-server.py`.
+GUI Cloud memakai `ANDROIDVM_HOME` (default `/var/lib/AndroidVM`) dan port `8766`; jalankan `bash /var/lib/AndroidVM/cloud-gui-launch.sh`. Bind default cloud hanya ke `127.0.0.1`, bukan IP publik. Panel hanya untuk akses lokal atau tunnel yang dikelola administrator. Script launcher cloud merujuk ke `/opt/Emulator-android/gui-server.py`. Untuk menjalankan dashboard otomatis sebagai service systemd dengan pengguna terbatas, jalankan `sudo bash /var/lib/AndroidVM/cloud-service-install.sh`, lalu periksa dengan `sudo systemctl status androidvm-dashboard`. Service tetap bind ke `127.0.0.1:8766`; akses dari luar hanya melalui SSH tunnel.
 
 
 ## Panduan deployment Cloud Hosting
