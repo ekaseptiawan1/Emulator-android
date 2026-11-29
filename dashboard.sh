@@ -7,7 +7,7 @@ QCHECK="$HOME/AndroidVM/qemu-check.sh"
 CONTROL="$HOME/AndroidVM/vm-control.sh"
 GUI="$HOME/AndroidVM/gui-launch.sh"
 BACKUP="$HOME/AndroidVM/vm-backup.sh"
-RUNTIME="$HOME/AndroidVM/runtime-check.sh"
+RUNTIME="$HOME/AndroidVM/runtime-check.sh"\nMEDIA="$HOME/AndroidVM/guest-media.sh"
 while true; do
  clear 2>/dev/null || true
  echo "================================"
