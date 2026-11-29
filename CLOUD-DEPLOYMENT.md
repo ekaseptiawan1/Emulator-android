@@ -38,13 +38,13 @@ ssh -L 8766:127.0.0.1:8766 USER@ALAMAT_VPS
 
 Kemudian buka `http://127.0.0.1:8766` pada komputer pribadi. Ganti USER dan ALAMAT_VPS dengan detail VPS milik administrator.
 
-## 4. Peringatan keamanan penting
+## 4. Menjalankan dashboard sebagai service systemd\n\nSetelah instalasi helper, pasang service lokal yang berjalan sebagai pengguna sistem terbatas (bukan root):\n\n```bash\nsudo bash /var/lib/AndroidVM/cloud-service-install.sh\n```\n\nPeriksa service:\n\n```bash\nsudo systemctl status androidvm-dashboard\nsudo journalctl -u androidvm-dashboard -n 50 --no-pager\n```\n\nService otomatis aktif saat boot dan hanya bind ke `127.0.0.1:8766`. Untuk menghentikan atau menonaktifkannya:\n\n```bash\nsudo systemctl disable --now androidvm-dashboard\n```\n\nAkses dari komputer melalui SSH tunnel seperti pada bagian sebelumnya.\n\n## 5. Peringatan keamanan penting
 
 **Jangan mengubah GUI_HOST menjadi 0.0.0.0 dan jangan mempublikasikan port 8766 ke internet.** GUI saat ini belum memiliki login, autentikasi, otorisasi, atau perlindungan CSRF. Endpoint pembuatan dan penghapusan profil dapat mengubah data pada server. Karena itu, dashboard hanya boleh digunakan secara lokal melalui tunnel SSH yang aksesnya dikendalikan administrator.
 
 Jangan memasang reverse proxy publik, domain, atau HTTPS ke GUI ini sebelum lapisan autentikasi dan perlindungan request ditambahkan serta ditinjau. HTTPS saja tidak menggantikan autentikasi.
 
-## 5. Pemeriksaan awal
+## 6. Pemeriksaan awal
 
 ```bash
 bash cloud-preflight.sh
