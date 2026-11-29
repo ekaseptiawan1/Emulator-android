@@ -77,3 +77,10 @@ Jalankan `bash ~/AndroidVM/vm-health-check.sh` atau pilih menu dashboard 11. Pem
 ## Cloud server (Debian/Ubuntu)
 
 Helper `cloud-install.sh` menyiapkan dependensi dan helper proyek pada server Debian/Ubuntu berbasis apt. Jalankan setelah mengunduh/clone repositori: `sudo bash cloud-install.sh`. Script ini tidak mengatur firewall, akses publik, SSH, service web, atau menjalankan guest OS. Untuk helper dengan lokasi data default, gunakan `ANDROIDVM_HOME=/var/lib/AndroidVM` saat menjalankan script helper. Tinjau script sebelum menjalankannya pada server.
+
+
+## GUI Termux dan Cloud dipisahkan
+
+GUI Termux memakai `~/AndroidVM` dan port `8765`; jalankan `bash ~/AndroidVM/gui-launch.sh`.
+
+GUI Cloud memakai `ANDROIDVM_HOME` (default `/var/lib/AndroidVM`) dan port `8766`; jalankan `bash /var/lib/AndroidVM/cloud-gui-launch.sh`. Bind default cloud hanya ke `127.0.0.1`, bukan IP publik. Panel hanya untuk akses lokal atau tunnel yang dikelola administrator. Script launcher cloud merujuk ke `/opt/Emulator-android/gui-server.py`.
