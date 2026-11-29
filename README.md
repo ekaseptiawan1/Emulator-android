@@ -52,3 +52,8 @@ Panel web Status sesi VM membaca catatan PID profil secara read-only dan mencoba
 ## Editor konfigurasi profil
 
 Gunakan `bash ~/AndroidVM/vm-config-editor.sh` untuk mengubah RAM (512-4096 MB) dan CPU (1-4) pada konfigurasi profil. Editor menolak perubahan ketika catatan PID menunjukkan proses masih hidup. Pengubahan nilai konfigurasi tidak mengubah disk virtual.
+
+
+## Storage manager (read-only)
+
+Jalankan `bash ~/AndroidVM/vm-storage-manager.sh` atau pilih menu dashboard 8 untuk melihat total penggunaan folder, file disk virtual, inventaris ISO, dan ringkasan folder. Fitur ini tidak menghapus atau mengubah data.
