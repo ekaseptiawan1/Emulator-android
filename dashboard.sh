@@ -6,6 +6,7 @@ RUNNER="$HOME/AndroidVM/qemu-runner.sh"
 QCHECK="$HOME/AndroidVM/qemu-check.sh"
 CONTROL="$HOME/AndroidVM/vm-control.sh"
 GUI="$HOME/AndroidVM/gui-launch.sh"
+BACKUP="$HOME/AndroidVM/vm-backup.sh"
 while true; do
  clear 2>/dev/null || true
  echo "================================"
