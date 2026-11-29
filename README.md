@@ -1,35 +1,28 @@
 # Emulator Android (Termux VM Profile Manager)
 
-Proyek eksperimen profil VM QEMU, checker, runner ISO generik, dan utilitas pemantauan lokal.
+Eksperimen pengelola profil VM QEMU dengan dashboard terminal dan web GUI lokal.
 
-## Status dan batasan
-- Profile manager membuat metadata dan disk QCOW2 kosong.
-- ISO runner memerlukan QEMU system binary yang kompatibel.
-- **Belum menjadi emulator Android siap pakai.** Tidak menjamin boot Android, GPU, networking, atau multi-instance.
-- Emulasi x86 pada ARM host bisa lambat. Runner saat ini mode serial/terminal, bukan GUI.
+## Batasan
+GUI mengelola profil dan disk QCOW2 kosong saja. Tidak menjalankan guest Android, bukan emulator siap pakai. Runner ISO terpisah eksperimental, dan belum menyediakan GUI guest.
 
 ## Install
 ```bash
 pkg update -y
-pkg install git bash qemu-utils -y
+pkg install git bash qemu-utils python -y
 git clone https://github.com/ekaseptiawan1/Emulator-android.git
 cd Emulator-android
 bash install-termux.sh
 ```
 
-Dashboard: `bash ~/AndroidVM/dashboard.sh`
+## Web GUI
+```bash
+bash ~/AndroidVM/gui-launch.sh
+```
+Buka browser HP ke **http://127.0.0.1:8765**. Server hanya bind ke loopback (akses lokal). Tekan Ctrl+C di Termux untuk menghentikannya.
 
-## Menu dashboard
-1. Host diagnostics
-2. Profile manager
-3. Experimental ISO runner
-4. QEMU availability/inventory
-5. Log/PID utility
-6. Repo
-7. Exit
+GUI dapat membuat profil/disk, melihat inventaris, dan menghapus profil. Disk virtual kosong; OS guest belum disediakan.
 
-## Log/PID utility
-Menu 5 menginventarisasi PID yang tercatat, menampilkan log runner, atau menghapus catatan PID stale. Ini bukan verifikasi guest, dan tidak melakukan kill/start otomatis.
-
-## Runner
-Runner memerlukan binary `qemu-system-x86_64` dan ISO yang kompatibel. Jangan menganggap checker sebagai bukti boot. Disk virtual kosong bukan OS; proyek ini bukan Android Emulator resmi.
+## Terminal dashboard
+```bash
+bash ~/AndroidVM/dashboard.sh
+```
