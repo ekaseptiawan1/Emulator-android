@@ -33,3 +33,7 @@ bash ~/AndroidVM/dashboard.sh
 ## Guest ISO media manager\n\nDashboard menu 9 atau `bash ~/AndroidVM/guest-media.sh` membantu menyalin ISO ke `~/AndroidVM/ISO`, membuat inventaris, dan melihat SHA-256. Ini hanya mengelola media, bukan menjalankan guest. Pastikan ISO berasal dari sumber resmi dan perhatikan ruang penyimpanan.\n
 
 Web GUI now also displays an ISO inventory with file sizes and SHA-256 checksums, alongside profile management. It remains a local profile/media dashboard and does not boot guest OSes.\n
+
+## Pemantauan perangkat di GUI
+
+Web GUI menyediakan panel status read-only untuk arsitektur perangkat, uptime, memori yang tersedia, dan ruang kosong storage pada direktori AndroidVM. Gunakan tombol Refresh status. Informasi ini diagnostik sederhana dan bukan pengukur performa guest VM.
