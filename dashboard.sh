@@ -4,6 +4,7 @@ MANAGER="$HOME/AndroidVM/vm-manager.sh"
 CHECK="$HOME/AndroidVM/device-check.sh"
 RUNNER="$HOME/AndroidVM/qemu-runner.sh"
 QCHECK="$HOME/AndroidVM/qemu-check.sh"
+CONTROL="$HOME/AndroidVM/vm-control.sh"
 while true; do
   clear 2>/dev/null || true
   echo "================================"
@@ -13,16 +14,18 @@ while true; do
   echo "2. VM profile manager"
   echo "3. Experimental ISO runner"
   echo "4. QEMU and VM status"
-  echo "5. Project links"
-  echo "6. Exit"
+  echo "5. VM logs / PID utility"
+  echo "6. Project links"
+  echo "7. Exit"
   read -r -p "Choose: " c
   case "$c" in
     1) bash "$CHECK"; read -r -p "Enter..." _ ;;
     2) bash "$MANAGER"; read -r -p "Enter..." _ ;;
     3) bash "$RUNNER"; read -r -p "Enter..." _ ;;
     4) bash "$QCHECK"; read -r -p "Enter..." _ ;;
-    5) echo "https://github.com/ekaseptiawan1/Emulator-android"; read -r -p "Enter..." _ ;;
-    6) exit 0 ;;
+    5) bash "$CONTROL"; read -r -p "Enter..." _ ;;
+    6) echo "https://github.com/ekaseptiawan1/Emulator-android"; read -r -p "Enter..." _ ;;
+    7) exit 0 ;;
     *) echo "Invalid"; sleep 1 ;;
   esac
 done
