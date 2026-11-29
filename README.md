@@ -92,3 +92,5 @@ Lihat [CLOUD-DEPLOYMENT.md](CLOUD-DEPLOYMENT.md) untuk panduan instalasi di VPS 
 
 **Keamanan:** service cloud menyediakan HTTP Basic authentication dan pemeriksaan Origin untuk permintaan perubahan, tetapi tetap hanya bind ke `127.0.0.1:8766`. Gunakan SSH tunnel; jangan mengekspos port ini atau menghubungkan domain publik secara langsung. Panduan opsi domain HTTPS dengan Nginx dan Certbot tersedia di `CLOUD-DEPLOYMENT.md` serta contoh konfigurasi `nginx/androidvm-dashboard.conf.example`. Jangan membuka port backend 8766.
 
+
+Untuk mencoba akses tanpa domain, gunakan SSH Tunnel dan pemeriksaan keamanan dasar yang dijelaskan di `CLOUD-DEPLOYMENT.md`. Skrip pemeriksaan tersedia di `cloud-verify.sh` (jalankan dengan `sudo bash cloud-verify.sh`).
