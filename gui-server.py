@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
-"""Local-only profile dashboard, loopback binding."""
-import json, os, re, subprocess, shutil, platform, time
+"""Local-only profile dashboard, read-only system and log monitoring."""
+import json, os, re, subprocess, shutil, platform
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 BASE=Path(os.environ.get("ANDROIDVM_HOME", str(Path.home()/"AndroidVM")))
-VM_DIR=BASE/"VMs"
-ISO_DIR=BASE/"ISO"
-VM_DIR.mkdir(parents=True,exist_ok=True)
-ISO_DIR.mkdir(parents=True,exist_ok=True)
+VM_DIR=BASE/"VMs"; ISO_DIR=BASE/"ISO"; LOG_DIR=BASE/"logs"
+for p in (VM_DIR,ISO_DIR,LOG_DIR): p.mkdir(parents=True,exist_ok=True)
 NAME_RE=re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 PAGE=r"""<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Android VM</title><style>
-body{font-family:system-ui;background:#111827;color:#e5e7eb;margin:0;padding:20px}main{max-width:850px;margin:auto}section{background:#1f2937;padding:18px;border-radius:12px;margin:16px 0}input,button{padding:10px;border-radius:8px;border:1px solid #4b5563;margin:5px;background:#111827;color:#eee}button{cursor:pointer;background:#2563eb}button.delete{background:#b91c1c}.vm{border-bottom:1px solid #475569;padding:12px 0}.muted{color:#9ca3af}#msg{white-space:pre-wrap}
+body{font-family:system-ui;background:#111827;color:#e5e7eb;margin:0;padding:20px}main{max-width:850px;margin:auto}section{background:#1f2937;padding:18px;border-radius:12px;margin:16px 0}input,button,select{padding:10px;border-radius:8px;border:1px solid #4b5563;margin:5px;background:#111827;color:#eee}button{cursor:pointer;background:#2563eb}.delete{background:#b91c1c}.vm{border-bottom:1px solid #475569;padding:12px 0}.muted{color:#9ca3af}#msg{white-space:pre-wrap}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111827;padding:12px;border-radius:8px;max-height:420px;overflow:auto}
 </style><main><h1>Android VM</h1><p class="muted">Dashboard lokal. Profil dan disk kosong; belum menjalankan guest.</p>
 <section><h2>Buat profil</h2><form id="create"><input name="name" placeholder="Nama profil" required pattern="[A-Za-z0-9_-]{1,40}"><input name="ram" type="number" min="512" max="4096" value="1024" required><input name="cpu" type="number" min="1" max="4" value="1" required><input name="disk" type="number" min="4" max="64" value="8" required><button>Buat</button></form><small>RAM MB • CPU • Disk GB</small></section>
-<section><h2>Status perangkat</h2><div id="system">Memuat...</div><button onclick="loadSystem()">Refresh status</button></section><section><h2>Profil</h2><div id="list">Memuat...</div><button onclick="load()">Refresh</button></section><section><h2>Media ISO</h2><div id="isos">Memuat...</div><button onclick="loadIsos()">Refresh ISO</button><p class="muted">Inventaris ISO tersimpan di ~/AndroidVM/ISO.</p></section><section><h2>Pesan</h2><div id="msg"></div></section>
+<section><h2>Status perangkat</h2><div id="system">Memuat...</div><button onclick="loadSystem()">Refresh status</button></section><section><h2>Profil</h2><div id="list">Memuat...</div><button onclick="load()">Refresh</button></section><section><h2>Media ISO</h2><div id="isos">Memuat...</div><button onclick="loadIsos()">Refresh ISO</button></section>
+<section><h2>Monitoring log</h2><select id="logname"></select><button onclick="loadLog()">Tampilkan log</button><div id="logview"><pre>Log belum dimuat.</pre></div><p class="muted">Menampilkan 100 baris terakhir file log profil; read-only.</p></section><section><h2>Pesan</h2><div id="msg"></div></section>
 <script>
-async function loadSystem(){let r=await fetch("/api/system");let j=await r.json();document.getElementById("system").innerHTML="OS: "+j.os+"<br>Arsitektur: "+j.arch+"<br>Uptime: "+j.uptime+"<br>Memori: "+j.memory+"<br>Storage AndroidVM: "+j.storage;}\nasync function load(){let r=await fetch('/api/vms');let j=await r.json();let el=document.getElementById('list');el.innerHTML=j.vms.length?j.vms.map(v=>'<div class="vm"><b>'+v.name+'</b><br>RAM '+v.ram+' MB • CPU '+v.cpu+' • Disk '+v.disk+' GB<br><small>'+v.disk_info+'</small><br><button class="delete" onclick="del(\''+v.name+'\')">Hapus profil</button></div>').join(''):'Belum ada profil.'}
+async function loadSystem(){let r=await fetch("/api/system");let j=await r.json();document.getElementById("system").innerHTML="OS: "+j.os+"<br>Arsitektur: "+j.arch+"<br>Uptime: "+j.uptime+"<br>Memori: "+j.memory+"<br>Storage AndroidVM: "+j.storage;}
+async function load(){let r=await fetch('/api/vms');let j=await r.json();let el=document.getElementById('list');el.innerHTML=j.vms.length?j.vms.map(v=>'<div class="vm"><b>'+v.name+'</b><br>RAM '+v.ram+' MB • CPU '+v.cpu+' • Disk '+v.disk+' GB<br><small>'+v.disk_info+'</small><br><button class="delete" onclick="del(\''+v.name+'\')">Hapus profil</button></div>').join(''):'Belum ada profil.';let s=document.getElementById('logname');s.innerHTML=j.vms.map(v=>'<option>'+v.name+'</option>').join('');}
 async function loadIsos(){let r=await fetch('/api/isos');let j=await r.json();document.getElementById('isos').innerHTML=j.files.length?j.files.map(v=>'<div class="vm"><b>'+v.name+'</b><br><small>'+v.size+' • SHA256: '+v.sha256+'</small></div>').join(''):'Folder ISO kosong.'}
+async function loadLog(){let n=document.getElementById('logname').value;if(!n)return;let r=await fetch('/api/log?name='+encodeURIComponent(n));let j=await r.json();document.getElementById('logview').innerHTML='<pre></pre>';document.querySelector('#logview pre').textContent=j.message||j.log||'';}
 document.getElementById('create').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);let r=await fetch('/api/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(f))});let j=await r.json();document.getElementById('msg').textContent=j.message;load()};
 async function del(name){if(!confirm('Hapus profil '+name+' dan disk virtualnya?'))return;let r=await fetch('/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});let j=await r.json();document.getElementById('msg').textContent=j.message;load()}
 load();loadIsos();loadSystem();
@@ -28,16 +29,25 @@ class Handler(BaseHTTPRequestHandler):
   self.send_response(code);self.send_header("Content-Type",ctype);self.send_header("Content-Length",str(len(data)));self.end_headers();self.wfile.write(data)
  def do_GET(self):
   if self.path=="/":return self.send(200,PAGE,"text/html; charset=utf-8")
-  if self.path=="/api/system":\n   try:\n    uptime=Path("/proc/uptime").read_text().split()[0]; secs=int(float(uptime)); up=f"{secs//86400} hari {(secs%86400)//3600} jam {(secs%3600)//60} menit"\n   except Exception:up="tidak tersedia"\n   try:\n    mem=Path("/proc/meminfo").read_text(); total=int(re.search(r"MemTotal:\\s+(\\d+)",mem).group(1)); free=int(re.search(r"MemAvailable:\\s+(\\d+)",mem).group(1)); memory=f"{free//1024} MB tersedia dari {total//1024} MB"\n   except Exception:memory="tidak tersedia"\n   try: storage=f"{shutil.disk_usage(BASE).free//(1024**3)} GB tersedia"\n   except Exception:storage="tidak tersedia"\n   return self.send(200,{"os":platform.system(),"arch":platform.machine(),"uptime":up,"memory":memory,"storage":storage})\n  if self.path=="/api/vms":
+  if self.path=="/api/system":
+   try:
+    secs=int(float(Path("/proc/uptime").read_text().split()[0]));up=f"{secs//86400} hari {(secs%86400)//3600} jam {(secs%3600)//60} menit"
+   except Exception:up="tidak tersedia"
+   try:
+    mem=Path("/proc/meminfo").read_text();total=int(re.search(r"MemTotal:\s+(\d+)",mem).group(1));free=int(re.search(r"MemAvailable:\s+(\d+)",mem).group(1));memory=f"{free//1024} MB tersedia dari {total//1024} MB"
+   except Exception:memory="tidak tersedia"
+   try:storage=f"{shutil.disk_usage(BASE).free//(1024**3)} GB tersedia"
+   except Exception:storage="tidak tersedia"
+   return self.send(200,{"os":platform.system(),"arch":platform.machine(),"uptime":up,"memory":memory,"storage":storage})
+  if self.path=="/api/vms":
    items=[]
    for d in sorted(VM_DIR.iterdir()):
     cfg=d/"config"
     if not d.is_dir() or not cfg.is_file():continue
     vals={}
     for line in cfg.read_text(errors="ignore").splitlines():
-     if "=" in line:
-      k,v=line.split("=",1);vals[k]=v.strip().strip('"')
-    info="disk absent";disk=d/"disk.qcow2"
+     if "=" in line:k,v=line.split("=",1);vals[k]=v.strip().strip('"')
+    disk=d/"disk.qcow2";info="disk absent"
     if disk.exists():
      try:info=subprocess.check_output(["qemu-img","info",str(disk)],stderr=subprocess.STDOUT,text=True,timeout=3).splitlines()[1].strip()
      except Exception:info="disk image tersedia"
@@ -51,6 +61,15 @@ class Handler(BaseHTTPRequestHandler):
      except Exception:size="?";digest="tidak tersedia"
      items.append(dict(name=f.name,size=size,sha256=digest))
    return self.send(200,{"files":items})
+  if self.path.startswith("/api/log?"):
+   from urllib.parse import urlparse,parse_qs
+   n=parse_qs(urlparse(self.path).query).get("name",[""])[0]
+   if not NAME_RE.fullmatch(n):return self.send(400,{"message":"Nama profil tidak valid"})
+   p=LOG_DIR/(n+".log")
+   if not p.is_file():return self.send(200,{"message":"Log untuk profil ini belum tersedia."})
+   try:lines=p.read_text(errors="replace").splitlines()[-100:]
+   except Exception:return self.send(500,{"message":"Log tidak dapat dibaca."})
+   return self.send(200,{"log":"\n".join(lines)})
   return self.send(404,{"message":"Not found"})
  def do_POST(self):
   try:data=json.loads(self.rfile.read(int(self.headers.get("Content-Length",0))))
