@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Local-only profile dashboard, read-only system and log monitoring."""
-import json, os, re, subprocess, shutil, platform
+import json, os, re, subprocess, shutil, platform, base64, binascii, hmac
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from urllib.parse import urlparse, parse_qs
 
 BASE=Path(os.environ.get("ANDROIDVM_HOME", str(Path.home()/"AndroidVM")))
 VM_DIR=BASE/"VMs"; ISO_DIR=BASE/"ISO"; LOG_DIR=BASE/"logs"
@@ -24,11 +25,37 @@ async function del(name){if(!confirm('Hapus profil '+name+' dan disk virtualnya?
 load();loadIsos();loadSystem();loadSessions();
 </script></main></html>"""
 class Handler(BaseHTTPRequestHandler):
+ def _auth_required(self):
+  return bool(os.environ.get("GUI_AUTH_USER") or os.environ.get("GUI_AUTH_PASSWORD"))
+ def _authorized(self):
+  user=os.environ.get("GUI_AUTH_USER","")
+  password=os.environ.get("GUI_AUTH_PASSWORD","")
+  if not user or not password:return False
+  header=self.headers.get("Authorization","")
+  if not header.startswith("Basic "):return False
+  try:
+   raw=base64.b64decode(header[6:],validate=True).decode("utf-8")
+   supplied_user, supplied_password=raw.split(":",1)
+  except (ValueError, UnicodeDecodeError, binascii.Error):return False
+  return hmac.compare_digest(supplied_user,user) and hmac.compare_digest(supplied_password,password)
+ def _auth_gate(self,mutating=False):
+  if not self._auth_required():return True
+  if not self._authorized():
+   self.send_response(401);self.send_header("WWW-Authenticate",'Basic realm="AndroidVM Admin", charset="UTF-8"');self.send_header("Cache-Control","no-store");self.end_headers()
+   return False
+  if mutating:
+   origin=self.headers.get("Origin","")
+   host=self.headers.get("Host","")
+   if not origin or not host or urlparse(origin).netloc.lower()!=host.lower():
+    self.send(403,{"message":"Origin tidak cocok; permintaan ditolak."});return False
+   if self.headers.get_content_type()!="application/json":
+    self.send(415,{"message":"Content-Type harus application/json"});return False
+  return True
  def send(self,code,obj,ctype="application/json"):
   data=obj.encode() if isinstance(obj,str) else json.dumps(obj).encode()
   self.send_response(code);self.send_header("Content-Type",ctype);self.send_header("Content-Length",str(len(data)));self.end_headers();self.wfile.write(data)
  def do_GET(self):
-  from urllib.parse import urlparse,parse_qs
+  if not self._auth_gate():return
   route=urlparse(self.path).path
   if route=="/":return self.send(200,PAGE,"text/html; charset=utf-8")
   if route=="/api/system":
@@ -90,6 +117,7 @@ class Handler(BaseHTTPRequestHandler):
    return self.send(200,{"log":"\n".join(lines)})
   return self.send(404,{"message":"Not found"})
  def do_POST(self):
+  if not self._auth_gate(mutating=True):return
   route=urlparse(self.path).path
   try:data=json.loads(self.rfile.read(int(self.headers.get("Content-Length",0))))
   except Exception:return self.send(400,{"message":"JSON tidak valid"})
@@ -115,6 +143,8 @@ class Handler(BaseHTTPRequestHandler):
   return self.send(404,{"message":"Not found"})
  def log_message(self,*args):pass
 if __name__=="__main__":
+ if bool(os.environ.get("GUI_AUTH_USER")) != bool(os.environ.get("GUI_AUTH_PASSWORD")):
+  raise SystemExit("GUI_AUTH_USER dan GUI_AUTH_PASSWORD harus diatur bersama.")
  HOST=os.environ.get("GUI_HOST","127.0.0.1"); PORT=int(os.environ.get("GUI_PORT","8765"))
  print(f"GUI: http://{HOST}:{PORT} (Ctrl+C untuk berhenti)")
  HTTPServer((HOST,PORT),Handler).serve_forever()
