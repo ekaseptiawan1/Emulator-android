@@ -102,3 +102,7 @@ Panel Status perangkat kini juga menampilkan jumlah CPU logis dan load average h
 ## Panel kesiapan QEMU
 
 Web GUI memiliki panel read-only untuk memeriksa keberadaan QEMU system emulator, `qemu-img`, akses service ke `/dev/kvm`, serta inventaris ISO dan profil. Panel ini tidak menjalankan guest dan tidak menjamin kompatibilitas Android. Lihat `CLOUD-DEPLOYMENT.md` untuk pembaruan VPS.
+
+## Pemeriksa ISO guest
+
+Jalankan `bash ~/AndroidVM/guest-image-check.sh nama-file.iso` untuk melihat identifikasi file, ukuran, SHA-256, arsitektur host, QEMU yang tersedia, dan akses KVM. Ini pemeriksaan read-only, bukan validasi kompatibilitas atau boot guest.
