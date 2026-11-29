@@ -20,7 +20,7 @@ else
   git -C "$PROJECT_DIR" pull --ff-only
 fi
 mkdir -p "$VM_HOME"
-for f in vm-manager.sh device-check.sh dashboard.sh qemu-runner.sh qemu-check.sh vm-control.sh vm-backup.sh runtime-check.sh guest-media.sh vm-config-editor.sh vm-storage-manager.sh vm-resource-monitor.sh vm-lifecycle-overview.sh vm-health-check.sh gui-server.py cloud-gui-launch.sh cloud-preflight.sh; do
+for f in vm-manager.sh device-check.sh dashboard.sh qemu-runner.sh qemu-check.sh vm-control.sh vm-backup.sh runtime-check.sh guest-media.sh vm-config-editor.sh vm-storage-manager.sh vm-resource-monitor.sh vm-lifecycle-overview.sh vm-health-check.sh gui-server.py cloud-gui-launch.sh cloud-preflight.sh cloud-service-install.sh; do
   if [ -f "$PROJECT_DIR/$f" ]; then install -m 0755 "$PROJECT_DIR/$f" "$VM_HOME/$f"; fi
 done
 echo "Cloud setup helper selesai."
