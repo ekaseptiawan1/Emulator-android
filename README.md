@@ -120,7 +120,7 @@ Gunakan SSH agar Git dapat mengakses repositori tanpa memasukkan token setiap ka
 ```bash
 pkg update -y
 pkg install git openssh -y
-git clone git@github.com:ekaseptiawan1/Emulator-android.git
+git clone https://github.com/ekaseptiawan1/Emulator-android.git
 cd Emulator-android
 bash github-ssh-setup.sh
 ```
@@ -142,7 +142,7 @@ Script membuat SSH key Ed25519 khusus repositori, menampilkan public key, menguj
 ```bash
 sudo apt update
 sudo apt install -y git openssh-client
-git clone git@github.com:ekaseptiawan1/Emulator-android.git
+git clone https://github.com/ekaseptiawan1/Emulator-android.git
 cd Emulator-android
 bash github-ssh-setup.sh
 ```
