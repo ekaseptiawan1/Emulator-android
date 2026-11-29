@@ -12,16 +12,16 @@ PAGE=r"""<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewpo
 body{font-family:system-ui;background:#111827;color:#e5e7eb;margin:0;padding:20px}main{max-width:850px;margin:auto}section{background:#1f2937;padding:18px;border-radius:12px;margin:16px 0}input,button,select{padding:10px;border-radius:8px;border:1px solid #4b5563;margin:5px;background:#111827;color:#eee}button{cursor:pointer;background:#2563eb}.delete{background:#b91c1c}.vm{border-bottom:1px solid #475569;padding:12px 0}.muted{color:#9ca3af}#msg{white-space:pre-wrap}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111827;padding:12px;border-radius:8px;max-height:420px;overflow:auto}
 </style><main><h1>Android VM</h1><p class="muted">Dashboard lokal. Profil dan disk kosong; belum menjalankan guest.</p>
 <section><h2>Buat profil</h2><form id="create"><input name="name" placeholder="Nama profil" required pattern="[A-Za-z0-9_-]{1,40}"><input name="ram" type="number" min="512" max="4096" value="1024" required><input name="cpu" type="number" min="1" max="4" value="1" required><input name="disk" type="number" min="4" max="64" value="8" required><button>Buat</button></form><small>RAM MB • CPU • Disk GB</small></section>
-<section><h2>Status perangkat</h2><div id="system">Memuat...</div><button onclick="loadSystem()">Refresh status</button></section><section><h2>Profil</h2><div id="list">Memuat...</div><button onclick="load()">Refresh</button></section><section><h2>Media ISO</h2><div id="isos">Memuat...</div><button onclick="loadIsos()">Refresh ISO</button></section>
+<section><h2>Status perangkat</h2><div id="system">Memuat...</div><button onclick="loadSystem()">Refresh status</button></section><section><h2>Status sesi VM</h2><div id="sessions">Memuat...</div><button onclick="loadSessions()">Refresh sesi</button><p class="muted">Status berdasarkan catatan PID; proses hidup belum tentu QEMU/guest.</p></section><section><h2>Profil</h2><div id="list">Memuat...</div><button onclick="load()">Refresh</button></section><section><h2>Media ISO</h2><div id="isos">Memuat...</div><button onclick="loadIsos()">Refresh ISO</button></section>
 <section><h2>Monitoring log</h2><select id="logname"></select><button onclick="loadLog()">Tampilkan log</button><div id="logview"><pre>Log belum dimuat.</pre></div><p class="muted">Menampilkan 100 baris terakhir file log profil; read-only.</p></section><section><h2>Pesan</h2><div id="msg"></div></section>
 <script>
 async function loadSystem(){let r=await fetch("/api/system");let j=await r.json();document.getElementById("system").innerHTML="OS: "+j.os+"<br>Arsitektur: "+j.arch+"<br>Uptime: "+j.uptime+"<br>Memori: "+j.memory+"<br>Storage AndroidVM: "+j.storage;}
 async function load(){let r=await fetch('/api/vms');let j=await r.json();let el=document.getElementById('list');el.innerHTML=j.vms.length?j.vms.map(v=>'<div class="vm"><b>'+v.name+'</b><br>RAM '+v.ram+' MB • CPU '+v.cpu+' • Disk '+v.disk+' GB<br><small>'+v.disk_info+'</small><br><button class="delete" onclick="del(\''+v.name+'\')">Hapus profil</button></div>').join(''):'Belum ada profil.';let s=document.getElementById('logname');s.innerHTML=j.vms.map(v=>'<option>'+v.name+'</option>').join('');}
-async function loadIsos(){let r=await fetch('/api/isos');let j=await r.json();document.getElementById('isos').innerHTML=j.files.length?j.files.map(v=>'<div class="vm"><b>'+v.name+'</b><br><small>'+v.size+' • SHA256: '+v.sha256+'</small></div>').join(''):'Folder ISO kosong.'}
+async function loadSessions(){let r=await fetch("/api/sessions");let j=await r.json();document.getElementById("sessions").innerHTML=j.items.length?j.items.map(v=>"<div class=vm><b>"+v.name+"</b><br>"+v.status+(v.pid?" • PID "+v.pid:"")+"</div>").join(""):"Belum ada profil."; }\nasync function loadIsos(){let r=await fetch('/api/isos');let j=await r.json();document.getElementById('isos').innerHTML=j.files.length?j.files.map(v=>'<div class="vm"><b>'+v.name+'</b><br><small>'+v.size+' • SHA256: '+v.sha256+'</small></div>').join(''):'Folder ISO kosong.'}
 async function loadLog(){let n=document.getElementById('logname').value;if(!n)return;let r=await fetch('/api/log?name='+encodeURIComponent(n));let j=await r.json();document.getElementById('logview').innerHTML='<pre></pre>';document.querySelector('#logview pre').textContent=j.message||j.log||'';}
 document.getElementById('create').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);let r=await fetch('/api/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(f))});let j=await r.json();document.getElementById('msg').textContent=j.message;load()};
 async function del(name){if(!confirm('Hapus profil '+name+' dan disk virtualnya?'))return;let r=await fetch('/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});let j=await r.json();document.getElementById('msg').textContent=j.message;load()}
-load();loadIsos();loadSystem();
+load();loadIsos();loadSystem();loadSessions();
 </script></main></html>"""
 class Handler(BaseHTTPRequestHandler):
  def send(self,code,obj,ctype="application/json"):
@@ -53,6 +53,23 @@ class Handler(BaseHTTPRequestHandler):
      except Exception:info="disk image tersedia"
     items.append(dict(name=d.name,ram=vals.get("RAM","?"),cpu=vals.get("CPU","?"),disk=vals.get("DISK","?"),disk_info=info))
    return self.send(200,{"vms":items})
+  if self.path=="/api/sessions":
+   items=[]
+   for d in sorted(VM_DIR.iterdir()):
+    if not d.is_dir() or not (d/"config").is_file():continue
+    n=d.name;pf=LOG_DIR/(n+".pid");status="belum tercatat";pid=None
+    if pf.is_file():
+     try:
+      raw=pf.read_text().strip()
+      if raw.isdigit():
+       pid=int(raw)
+       try:os.kill(pid,0);status="PID hidup (belum diverifikasi sebagai VM)"
+       except ProcessLookupError:status="catatan PID stale";pid=None
+       except PermissionError:status="proses ada, izin terbatas"
+      else:status="format PID tidak valid";pid=None
+     except Exception:status="catatan PID tidak dapat dibaca";pid=None
+    items.append({"name":n,"status":status,"pid":pid})
+   return self.send(200,{"items":items})
   if self.path=="/api/isos":
    items=[]
    for f in sorted(ISO_DIR.iterdir()):
