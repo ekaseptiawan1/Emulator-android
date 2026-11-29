@@ -13,6 +13,17 @@ command -v systemctl >/dev/null || { echo "systemd tidak tersedia pada host ini.
 id androidvm >/dev/null 2>&1 || useradd --system --home-dir "$VM_HOME" --shell /usr/sbin/nologin androidvm
 install -d -o androidvm -g androidvm -m 0750 "$VM_HOME" "$VM_HOME/VMs" "$VM_HOME/ISO" "$VM_HOME/logs"
 chown -R androidvm:androidvm "$VM_HOME"
+AUTH_FILE="/etc/androidvm-dashboard.env"
+if [ ! -s "$AUTH_FILE" ]; then
+  AUTH_PASSWORD="$(/usr/bin/python3 -c 'import secrets; print(secrets.token_urlsafe(36))')"
+  umask 077
+  printf 'GUI_AUTH_USER=admin\\nGUI_AUTH_PASSWORD=%s\\n' "$AUTH_PASSWORD" > "$AUTH_FILE"
+  echo "Kredensial admin baru dibuat dan disimpan di $AUTH_FILE."
+else
+  echo "Memakai kredensial admin yang sudah ada di $AUTH_FILE."
+fi
+chown root:androidvm "$AUTH_FILE"
+chmod 0640 "$AUTH_FILE"
 cat > /etc/systemd/system/androidvm-dashboard.service <<UNIT
 [Unit]
 Description=AndroidVM local profile dashboard
@@ -26,6 +37,7 @@ WorkingDirectory=$PROJECT_DIR
 Environment=ANDROIDVM_HOME=$VM_HOME
 Environment=GUI_HOST=127.0.0.1
 Environment=GUI_PORT=8766
+EnvironmentFile=/etc/androidvm-dashboard.env
 ExecStart=/usr/bin/python3 $SERVER
 Restart=on-failure
 RestartSec=3
