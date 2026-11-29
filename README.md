@@ -37,3 +37,8 @@ Web GUI now also displays an ISO inventory with file sizes and SHA-256 checksums
 ## Pemantauan perangkat di GUI
 
 Web GUI menyediakan panel status read-only untuk arsitektur perangkat, uptime, memori yang tersedia, dan ruang kosong storage pada direktori AndroidVM. Gunakan tombol Refresh status. Informasi ini diagnostik sederhana dan bukan pengukur performa guest VM.
+
+
+## Monitoring log web
+
+Web GUI menampilkan panel Monitoring log dengan pemilih profil dan membaca hingga 100 baris terakhir dari `~/AndroidVM/logs/<nama-profil>.log`. Panel ini bersifat read-only; log belum tentu ada jika runner belum membuatnya. GUI tetap hanya terikat ke `127.0.0.1`.
