@@ -94,3 +94,5 @@ Lihat [CLOUD-DEPLOYMENT.md](CLOUD-DEPLOYMENT.md) untuk panduan instalasi di VPS 
 
 
 Untuk mencoba akses tanpa domain, gunakan SSH Tunnel dan pemeriksaan keamanan dasar yang dijelaskan di `CLOUD-DEPLOYMENT.md`. Skrip pemeriksaan tersedia di `cloud-verify.sh` (jalankan dengan `sudo bash cloud-verify.sh`).
+
+Untuk akses dashboard dari browser HP tanpa domain, gunakan `termux-ssh-tunnel.sh` setelah memasang OpenSSH di Termux. Lihat langkah lengkap di `CLOUD-DEPLOYMENT.md`.
