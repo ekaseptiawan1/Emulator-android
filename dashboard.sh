@@ -1,13 +1,14 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -u
-MANAGER="$HOME/AndroidVM/vm-manager.sh"
-CHECK="$HOME/AndroidVM/device-check.sh"
-RUNNER="$HOME/AndroidVM/qemu-runner.sh"
-QCHECK="$HOME/AndroidVM/qemu-check.sh"
-CONTROL="$HOME/AndroidVM/vm-control.sh"
-GUI="$HOME/AndroidVM/gui-launch.sh"
-BACKUP="$HOME/AndroidVM/vm-backup.sh"
-RUNTIME="$HOME/AndroidVM/runtime-check.sh"\nMEDIA="$HOME/AndroidVM/guest-media.sh"\nSTORAGE="$HOME/AndroidVM/vm-storage-manager.sh"
+HOMEVM="$HOME/AndroidVM"
+MANAGER="$HOMEVM/vm-manager.sh"
+CHECK="$HOMEVM/device-check.sh"
+RUNNER="$HOMEVM/qemu-runner.sh"
+QCHECK="$HOMEVM/qemu-check.sh"
+CONTROL="$HOMEVM/vm-control.sh"
+GUI="$HOMEVM/gui-launch.sh"
+STORAGE="$HOMEVM/vm-storage-manager.sh"
+RESOURCE="$HOMEVM/vm-resource-monitor.sh"
 while true; do
  clear 2>/dev/null || true
  echo "================================"
@@ -20,7 +21,9 @@ while true; do
  echo "5. VM logs / PID utility"
  echo "6. Start web GUI"
  echo "7. Project links"
- echo "8. Storage manager (read-only)"\n echo "9. Exit"
+ echo "8. Storage manager (read-only)"
+ echo "9. Resource monitor (snapshot)"
+ echo "10. Exit"
  read -r -p "Choose: " c
  case "$c" in
   1) bash "$CHECK"; read -r -p "Enter..." _ ;;
@@ -30,7 +33,9 @@ while true; do
   5) bash "$CONTROL"; read -r -p "Enter..." _ ;;
   6) bash "$GUI" ;;
   7) echo "https://github.com/ekaseptiawan1/Emulator-android"; read -r -p "Enter..." _ ;;
-  8) bash "$STORAGE"; read -r -p "Enter..." _ ;;\n  9) exit 0 ;;
+  8) bash "$STORAGE"; read -r -p "Enter..." _ ;;
+  9) bash "$RESOURCE"; read -r -p "Enter..." _ ;;
+  10) exit 0 ;;
   *) echo "Invalid"; sleep 1 ;;
  esac
 done
