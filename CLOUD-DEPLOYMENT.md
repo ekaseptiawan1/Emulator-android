@@ -56,6 +56,20 @@ Di Termux, gunakan `bash ~/AndroidVM/guest-image-check.sh nama-file.iso`. Pemeri
 
 Pemeriksaan metadata bukan validasi kompatibilitas guest. Jangan menganggap ISO Android x86_64 dapat berjalan di host ARM dengan akselerasi; arsitektur guest, firmware, machine type, dan dukungan virtualisasi harus cocok. Fitur ini belum menambahkan boot Android.
 
+## Perencana arsitektur guest (read-only)
+
+Setelah helper diperbarui, pilih arsitektur yang sesuai dengan image OS guest:
+
+```bash
+# Pilih ARM64
+sudo -u androidvm bash /var/lib/AndroidVM/guest-compat-plan.sh aarch64
+
+# Atau pilih x86_64
+sudo -u androidvm bash /var/lib/AndroidVM/guest-compat-plan.sh x86_64
+```
+
+Di Termux, jalankan `bash ~/AndroidVM/guest-compat-plan.sh aarch64` atau gunakan `x86_64` sesuai image. Script membandingkan arsitektur host/guest, keberadaan binary QEMU, dan akses KVM. Jika arsitektur berbeda, QEMU biasanya perlu emulasi software (TCG), yang dapat sangat lambat. Hasilnya hanya rencana awal, bukan jaminan guest dapat boot. Script tidak memasang paket, mengubah file VM, atau menjalankan guest.
+
 ## Pemeriksaan kesiapan QEMU dari dashboard
 
 Dashboard menyediakan panel **Kesiapan QEMU** yang memeriksa secara read-only:
