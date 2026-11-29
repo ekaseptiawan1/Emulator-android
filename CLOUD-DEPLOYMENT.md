@@ -44,6 +44,27 @@ Kemudian buka `http://127.0.0.1:8766` pada komputer pribadi. Ganti USER dan ALAM
 
 Jangan memasang reverse proxy publik, domain, atau HTTPS ke GUI ini sebelum lapisan autentikasi dan perlindungan request ditambahkan serta ditinjau. HTTPS saja tidak menggantikan autentikasi.
 
+## Pemeriksaan kesiapan QEMU dari dashboard
+
+Dashboard menyediakan panel **Kesiapan QEMU** yang memeriksa secara read-only:
+- binary QEMU system emulator (x86_64 atau aarch64),
+- `qemu-img`,
+- apakah service dapat membaca/menulis `/dev/kvm`,
+- jumlah file ISO dan profil VM.
+
+Panel ini tidak memasang QEMU, tidak mengubah izin perangkat, dan tidak menjalankan guest. Jika QEMU atau KVM belum tersedia, minta penyedia VPS memastikan dukungan virtualisasi bersarang/KVM dan paket yang sesuai. Jangan mengubah permission `/dev/kvm` secara sembarang. Walaupun semua pemeriksaan lolos, image Android dan konfigurasi guest yang cocok tetap diperlukan sebelum Android dapat boot.
+
+Setelah mengambil pembaruan di VPS:
+
+```bash
+cd /opt/Emulator-android
+sudo git pull --ff-only
+sudo systemctl restart androidvm-dashboard
+sudo systemctl status androidvm-dashboard
+```
+
+Buka dashboard kembali melalui SSH Tunnel, lalu tekan **Periksa kesiapan** pada panel Kesiapan QEMU.
+
 ## 6. Pemeriksaan awal
 
 ```bash
