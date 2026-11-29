@@ -20,7 +20,7 @@ bash ~/AndroidVM/gui-launch.sh
 ```
 Buka browser HP ke **http://127.0.0.1:8765**. Server hanya bind ke loopback (akses lokal). Tekan Ctrl+C di Termux untuk menghentikannya.
 
-GUI dapat membuat profil/disk, melihat inventaris, dan menghapus profil. Disk virtual kosong; OS guest belum disediakan.
+GUI dapat membuat profil/disk, melihat inventaris, dan menghapus profil. Disk virtual kosong; OS guest belum disediakan.\n\n## Backup dan restore\n\nJalankan `bash ~/AndroidVM/vm-backup.sh` atau pilih menu Backup dari dashboard. Backup disimpan di `~/AndroidVM/backups/` sebagai arsip tar.gz. Restore tidak menimpa profil yang sudah ada.
 
 ## Terminal dashboard
 ```bash
