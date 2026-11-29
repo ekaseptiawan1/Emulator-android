@@ -47,3 +47,8 @@ Web GUI menampilkan panel Monitoring log dengan pemilih profil dan membaca hingg
 ## Status sesi VM
 
 Panel web Status sesi VM membaca catatan PID profil secara read-only dan mencoba memeriksa apakah PID tersebut masih ada. PID hidup tidak membuktikan guest/QEMU aktif; hasil hanya indikator proses dan catatan PID.
+
+
+## Editor konfigurasi profil
+
+Gunakan `bash ~/AndroidVM/vm-config-editor.sh` untuk mengubah RAM (512-4096 MB) dan CPU (1-4) pada konfigurasi profil. Editor menolak perubahan ketika catatan PID menunjukkan proses masih hidup. Pengubahan nilai konfigurasi tidak mengubah disk virtual.
