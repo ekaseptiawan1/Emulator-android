@@ -1,14 +1,14 @@
 # Emulator Android (Termux VM Profile Manager)
 
-Proyek eksperimental untuk membuat profil VM QEMU dan mencoba boot ISO guest generik melalui QEMU system.
+Proyek eksperimental untuk membuat profil VM QEMU dan mencoba boot ISO guest generik.
 
 ## Status dan batasan
 - Profile manager membuat metadata dan disk QCOW2 kosong.
-- Runner mencoba boot ISO guest generik jika binary `qemu-system-x86_64` tersedia.
-- **Ini belum menjadi emulator Android siap pakai.** Tidak menjamin image Android-x86/Android boot, akselerasi GPU, networking, atau multi-instance.
-- Emulasi x86 pada perangkat ARM biasanya berat/lambat. Jangan gunakan alokasi RAM besar yang dapat membuat perangkat tidak stabil.
+- ISO runner hanya berfungsi jika QEMU system binary yang kompatibel tersedia.
+- **Belum menjadi emulator Android siap pakai.** Tidak menjamin image Android boot, GPU, networking, atau multi-instance.
+- Emulasi x86 pada ARM host biasanya berat. Gunakan konfigurasi konservatif.
 
-## Install di Termux
+## Instalasi
 ```bash
 pkg update -y
 pkg install git bash qemu-utils -y
@@ -17,23 +17,24 @@ cd Emulator-android
 bash install-termux.sh
 ```
 
-## Dashboard
+Dashboard:
 ```bash
 bash ~/AndroidVM/dashboard.sh
 ```
 
-## Menu
-- Pemeriksaan host
-- Profile manager (membuat/list/inspect/delete profil)
-- Runner ISO eksperimen (runner membutuhkan QEMU system binary)
+## Menu dashboard
+1. Pemeriksaan host
+2. Profile manager
+3. Runner ISO eksperimental
+4. Pemeriksaan binary QEMU dan inventaris profil
+5. Tautan repo
+6. Keluar
 
-## Runner ISO
-Pilih menu runner, profil, lalu path file ISO yang sudah dimiliki/diunduh dari sumber resmi. Runner menggunakan tampilan terminal/serial (`-display none`); ISO GUI kemungkinan tidak menampilkan desktop grafis lewat konfigurasi ini.
+## Pemeriksaan QEMU
+Menu 4 memeriksa binary QEMU system yang dikenal dan profil lokal. Pemeriksaan ini tidak menguji boot guest.
 
-## Diagnostics
-```bash
-bash ~/AndroidVM/device-check.sh
-```
+## ISO runner
+Runner mengharuskan binary `qemu-system-x86_64` dan ISO yang sesuai. Konfigurasi sekarang menggunakan mode serial tanpa GUI; OS grafis mungkin tidak terlihat. ISO harus diperoleh dari sumber tepercaya dan kompatibilitas tidak dijamin.
 
-## Keterbatasan
-Disk virtual bukan OS; ISO dan kompatibilitas guest menjadi tanggung jawab eksperimen. Ini bukan Android Emulator resmi Google.
+## Batasan
+Disk virtual kosong bukan OS. Proyek ini bukan Android Emulator resmi Google dan belum menyediakan multi-instance runtime.
