@@ -1,48 +1,39 @@
 # Emulator Android (Termux VM Profile Manager)
 
-Eksperimen pengelola profil dan disk VM QEMU di Termux. Ini adalah alat profil, bukan runtime Android mandiri.
+Proyek eksperimental untuk membuat profil VM QEMU dan mencoba boot ISO guest generik melalui QEMU system.
 
-## Status dan batasan penting
+## Status dan batasan
+- Profile manager membuat metadata dan disk QCOW2 kosong.
+- Runner mencoba boot ISO guest generik jika binary `qemu-system-x86_64` tersedia.
+- **Ini belum menjadi emulator Android siap pakai.** Tidak menjamin image Android-x86/Android boot, akselerasi GPU, networking, atau multi-instance.
+- Emulasi x86 pada perangkat ARM biasanya berat/lambat. Jangan gunakan alokasi RAM besar yang dapat membuat perangkat tidak stabil.
 
-**Prototipe profile manager saja:** membuat profil dan disk QCOW2 kosong. Proyek ini belum memasang sistem operasi guest, menyediakan tampilan virtual, atau boot Android. QEMU x86 emulation pada ARM host dapat sangat lambat dan kompatibilitas guest perlu diuji.
-
-Untuk menjalankan OS guest pada HP Android, aplikasi VM Android yang memiliki runtime/display terintegrasi mungkin lebih sesuai. Fitur, batas VM aktif, dan pilihan image bergantung versi aplikasinya. Proyek ini tidak mengendalikan aplikasi tersebut.
-
-## Fitur
-- Profil VM dengan nama, RAM, CPU, disk.
-- Daftar, inspeksi, dan penghapusan profil.
-- Disk QCOW2 sparse.
-- Pemeriksaan ABI, RAM, penyimpanan, dan qemu-img.
-- Dashboard terminal sederhana.
-
-## Install Termux
+## Install di Termux
 ```bash
 pkg update -y
 pkg install git bash qemu-utils -y
 git clone https://github.com/ekaseptiawan1/Emulator-android.git
 cd Emulator-android
-chmod +x *.sh
 bash install-termux.sh
 ```
 
-## Jalankan dashboard
+## Dashboard
 ```bash
 bash ~/AndroidVM/dashboard.sh
 ```
 
-## Profile manager langsung
-```bash
-bash ~/AndroidVM/vm-manager.sh
-```
+## Menu
+- Pemeriksaan host
+- Profile manager (membuat/list/inspect/delete profil)
+- Runner ISO eksperimen (runner membutuhkan QEMU system binary)
 
-## Host diagnostics
+## Runner ISO
+Pilih menu runner, profil, lalu path file ISO yang sudah dimiliki/diunduh dari sumber resmi. Runner menggunakan tampilan terminal/serial (`-display none`); ISO GUI kemungkinan tidak menampilkan desktop grafis lewat konfigurasi ini.
+
+## Diagnostics
 ```bash
 bash ~/AndroidVM/device-check.sh
 ```
 
-## Limits
-- Profil VM belum berisi OS.
-- Disk QCOW2 virtual bisa tumbuh sampai ukuran virtual yang ditentukan.
-- Jangan alokasikan total RAM guest melebihi RAM tersedia.
-- Tidak menjamin boot Android, GPU, networking, atau simultaneous VM support.
-- Ini bukan Android Emulator resmi Google.
+## Keterbatasan
+Disk virtual bukan OS; ISO dan kompatibilitas guest menjadi tanggung jawab eksperimen. Ini bukan Android Emulator resmi Google.
