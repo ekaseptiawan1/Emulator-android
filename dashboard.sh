@@ -8,7 +8,9 @@ QCHECK="$HOMEVM/qemu-check.sh"
 CONTROL="$HOMEVM/vm-control.sh"
 GUI="$HOMEVM/gui-launch.sh"
 STORAGE="$HOMEVM/vm-storage-manager.sh"
-RESOURCE="$HOMEVM/vm-resource-monitor.sh"\nLIFECYCLE="$HOMEVM/vm-lifecycle-overview.sh"
+RESOURCE="$HOMEVM/vm-resource-monitor.sh"
+LIFECYCLE="$HOMEVM/vm-lifecycle-overview.sh"
+HEALTH="$HOMEVM/vm-health-check.sh"
 while true; do
  clear 2>/dev/null || true
  echo "================================"
@@ -23,7 +25,9 @@ while true; do
  echo "7. Project links"
  echo "8. Storage manager (read-only)"
  echo "9. Resource monitor (snapshot)"
- echo "10. VM lifecycle overview (read-only)"\n echo "11. Exit"
+ echo "10. VM lifecycle overview (read-only)"
+ echo "11. Project health check (read-only)"
+ echo "12. Exit"
  read -r -p "Choose: " c
  case "$c" in
   1) bash "$CHECK"; read -r -p "Enter..." _ ;;
@@ -35,7 +39,9 @@ while true; do
   7) echo "https://github.com/ekaseptiawan1/Emulator-android"; read -r -p "Enter..." _ ;;
   8) bash "$STORAGE"; read -r -p "Enter..." _ ;;
   9) bash "$RESOURCE"; read -r -p "Enter..." _ ;;
-  10) bash "$LIFECYCLE"; read -r -p "Enter..." _ ;;\n  11) exit 0 ;;
+  10) bash "$LIFECYCLE"; read -r -p "Enter..." _ ;;
+  11) bash "$HEALTH"; read -r -p "Enter..." _ ;;
+  12) exit 0 ;;
   *) echo "Invalid"; sleep 1 ;;
  esac
 done
