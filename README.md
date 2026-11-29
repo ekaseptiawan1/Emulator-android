@@ -1,14 +1,14 @@
 # Emulator Android (Termux VM Profile Manager)
 
-Proyek eksperimental untuk membuat profil VM QEMU dan mencoba boot ISO guest generik.
+Proyek eksperimen profil VM QEMU, checker, runner ISO generik, dan utilitas pemantauan lokal.
 
 ## Status dan batasan
 - Profile manager membuat metadata dan disk QCOW2 kosong.
-- ISO runner hanya berfungsi jika QEMU system binary yang kompatibel tersedia.
-- **Belum menjadi emulator Android siap pakai.** Tidak menjamin image Android boot, GPU, networking, atau multi-instance.
-- Emulasi x86 pada ARM host biasanya berat. Gunakan konfigurasi konservatif.
+- ISO runner memerlukan QEMU system binary yang kompatibel.
+- **Belum menjadi emulator Android siap pakai.** Tidak menjamin boot Android, GPU, networking, atau multi-instance.
+- Emulasi x86 pada ARM host bisa lambat. Runner saat ini mode serial/terminal, bukan GUI.
 
-## Instalasi
+## Install
 ```bash
 pkg update -y
 pkg install git bash qemu-utils -y
@@ -17,24 +17,19 @@ cd Emulator-android
 bash install-termux.sh
 ```
 
-Dashboard:
-```bash
-bash ~/AndroidVM/dashboard.sh
-```
+Dashboard: `bash ~/AndroidVM/dashboard.sh`
 
 ## Menu dashboard
-1. Pemeriksaan host
+1. Host diagnostics
 2. Profile manager
-3. Runner ISO eksperimental
-4. Pemeriksaan binary QEMU dan inventaris profil
-5. Tautan repo
-6. Keluar
+3. Experimental ISO runner
+4. QEMU availability/inventory
+5. Log/PID utility
+6. Repo
+7. Exit
 
-## Pemeriksaan QEMU
-Menu 4 memeriksa binary QEMU system yang dikenal dan profil lokal. Pemeriksaan ini tidak menguji boot guest.
+## Log/PID utility
+Menu 5 menginventarisasi PID yang tercatat, menampilkan log runner, atau menghapus catatan PID stale. Ini bukan verifikasi guest, dan tidak melakukan kill/start otomatis.
 
-## ISO runner
-Runner mengharuskan binary `qemu-system-x86_64` dan ISO yang sesuai. Konfigurasi sekarang menggunakan mode serial tanpa GUI; OS grafis mungkin tidak terlihat. ISO harus diperoleh dari sumber tepercaya dan kompatibilitas tidak dijamin.
-
-## Batasan
-Disk virtual kosong bukan OS. Proyek ini bukan Android Emulator resmi Google dan belum menyediakan multi-instance runtime.
+## Runner
+Runner memerlukan binary `qemu-system-x86_64` dan ISO yang kompatibel. Jangan menganggap checker sebagai bukti boot. Disk virtual kosong bukan OS; proyek ini bukan Android Emulator resmi.
