@@ -16,13 +16,13 @@ body{font-family:system-ui;background:#111827;color:#e5e7eb;margin:0;padding:20p
 <section><h2>Status perangkat</h2><div id="system">Memuat...</div><button onclick="loadSystem()">Refresh status</button></section><section><h2>Status sesi VM</h2><div id="sessions">Memuat...</div><button onclick="loadSessions()">Refresh sesi</button><p class="muted">Status berdasarkan catatan PID; proses hidup belum tentu QEMU/guest.</p></section><section><h2>Profil</h2><div id="list">Memuat...</div><button onclick="load()">Refresh</button></section><section><h2>Media ISO</h2><div id="isos">Memuat...</div><button onclick="loadIsos()">Refresh ISO</button></section>
 <section><h2>Monitoring log</h2><select id="logname"></select><button onclick="loadLog()">Tampilkan log</button><div id="logview"><pre>Log belum dimuat.</pre></div><p class="muted">Menampilkan 100 baris terakhir file log profil; read-only.</p></section><section><h2>Pesan</h2><div id="msg"></div></section>
 <script>
-async function loadSystem(){let r=await fetch("/api/system");let j=await r.json();document.getElementById("system").innerHTML="OS: "+j.os+"<br>Arsitektur: "+j.arch+"<br>Uptime: "+j.uptime+"<br>Memori: "+j.memory+"<br>Storage AndroidVM: "+j.storage;}
+async function loadSystem(){try{let r=await fetch("/api/system");let j=await r.json();document.getElementById("system").innerHTML="OS: "+j.os+"<br>Arsitektur: "+j.arch+"<br>CPU logis: "+j.cpu_count+"<br>Load average (1/5/15 menit): "+j.load_average+"<br>Uptime: "+j.uptime+"<br>Memori: "+j.memory+"<br>Storage AndroidVM: "+j.storage;}catch(e){document.getElementById("system").textContent="Status tidak dapat dimuat.";}}
 async function load(){let r=await fetch('/api/vms');let j=await r.json();let el=document.getElementById('list');el.innerHTML=j.vms.length?j.vms.map(v=>'<div class="vm"><b>'+v.name+'</b><br>RAM '+v.ram+' MB • CPU '+v.cpu+' • Disk '+v.disk+' GB<br><small>'+v.disk_info+'</small><br><button class="delete" onclick="del(\''+v.name+'\')">Hapus profil</button></div>').join(''):'Belum ada profil.';let s=document.getElementById('logname');s.innerHTML=j.vms.map(v=>'<option>'+v.name+'</option>').join('');}
 async function loadSessions(){let r=await fetch("/api/sessions");let j=await r.json();document.getElementById("sessions").innerHTML=j.items.length?j.items.map(v=>"<div class=vm><b>"+v.name+"</b><br>"+v.status+(v.pid?" • PID "+v.pid:"")+"</div>").join(""):"Belum ada profil."; }\nasync function loadIsos(){let r=await fetch('/api/isos');let j=await r.json();document.getElementById('isos').innerHTML=j.files.length?j.files.map(v=>'<div class="vm"><b>'+v.name+'</b><br><small>'+v.size+' • SHA256: '+v.sha256+'</small></div>').join(''):'Folder ISO kosong.'}
 async function loadLog(){let n=document.getElementById('logname').value;if(!n)return;let r=await fetch('/api/log?name='+encodeURIComponent(n));let j=await r.json();document.getElementById('logview').innerHTML='<pre></pre>';document.querySelector('#logview pre').textContent=j.message||j.log||'';}
 document.getElementById('create').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);let r=await fetch('/api/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(f))});let j=await r.json();document.getElementById('msg').textContent=j.message;load()};
 async function del(name){if(!confirm('Hapus profil '+name+' dan disk virtualnya?'))return;let r=await fetch('/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});let j=await r.json();document.getElementById('msg').textContent=j.message;load()}
-load();loadIsos();loadSystem();loadSessions();
+load();loadIsos();loadSystem();loadSessions();setInterval(loadSystem,15000);setInterval(loadSessions,15000);
 </script></main></html>"""
 class Handler(BaseHTTPRequestHandler):
  def _auth_required(self):
@@ -67,7 +67,7 @@ class Handler(BaseHTTPRequestHandler):
    except Exception:memory="tidak tersedia"
    try:storage=f"{shutil.disk_usage(BASE).free//(1024**3)} GB tersedia"
    except Exception:storage="tidak tersedia"
-   return self.send(200,{"os":platform.system(),"arch":platform.machine(),"uptime":up,"memory":memory,"storage":storage})
+   try:loadavg=" / ".join(f"{x:.2f}" for x in os.getloadavg())\n   except (AttributeError,OSError):loadavg="tidak tersedia"\n   return self.send(200,{"os":platform.system(),"arch":platform.machine(),"cpu_count":os.cpu_count() or "tidak tersedia","load_average":loadavg,"uptime":up,"memory":memory,"storage":storage})
   if route=="/api/vms":
    items=[]
    for d in sorted(VM_DIR.iterdir()):
