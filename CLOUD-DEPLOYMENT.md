@@ -156,3 +156,5 @@ Nginx template ini adalah titik awal, bukan audit keamanan menyeluruh. Gunakan p
 - Tidak menjamin boot Android guest.
 - Tidak menyediakan streaming layar/tampilan Android melalui browser.
 - Tidak menyediakan dashboard publik multi-user.
+
+Panel Status perangkat menampilkan jumlah CPU logis serta load average host 1/5/15 menit dan memperbarui status host/sesi setiap 15 detik. Load average adalah indikator beban sistem, bukan persentase CPU dan bukan metrik performa guest VM.
