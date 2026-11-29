@@ -17,7 +17,7 @@ AUTH_FILE="/etc/androidvm-dashboard.env"
 if [ ! -s "$AUTH_FILE" ]; then
   AUTH_PASSWORD="$(/usr/bin/python3 -c 'import secrets; print(secrets.token_urlsafe(36))')"
   umask 077
-  printf 'GUI_AUTH_USER=admin\\nGUI_AUTH_PASSWORD=%s\\n' "$AUTH_PASSWORD" > "$AUTH_FILE"
+  printf 'GUI_AUTH_USER=admin\nGUI_AUTH_PASSWORD=%s\n' "$AUTH_PASSWORD" > "$AUTH_FILE"
   echo "Kredensial admin baru dibuat dan disimpan di $AUTH_FILE."
 else
   echo "Memakai kredensial admin yang sudah ada di $AUTH_FILE."
@@ -59,7 +59,8 @@ WantedBy=multi-user.target
 UNIT
 systemctl daemon-reload
 systemctl enable --now androidvm-dashboard.service
-echo "Service aktif. Dashboard hanya bind ke 127.0.0.1:8766."
+echo "Service aktif dengan autentikasi admin; dashboard hanya bind ke 127.0.0.1:8766."
 echo "Status: sudo systemctl status androidvm-dashboard"
 echo "Log: sudo journalctl -u androidvm-dashboard -n 50 --no-pager"
+echo "Lihat password admin: sudo grep GUI_AUTH_PASSWORD $AUTH_FILE"
 echo "Akses dari komputer melalui SSH tunnel; jangan publikasikan port 8766."
