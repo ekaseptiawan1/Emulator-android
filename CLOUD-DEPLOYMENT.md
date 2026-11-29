@@ -52,6 +52,49 @@ bash cloud-preflight.sh
 
 Skrip ini hanya membaca OS, arsitektur, CPU, RAM, storage, keberadaan tool, dan `/dev/kvm`. Hasil `/dev/kvm` yang tersedia bukan jaminan bahwa guest Android kompatibel atau dapat boot.
 
+## 7. Opsi reverse proxy HTTPS dengan domain
+
+Bagian ini hanya untuk administrator VPS yang sudah memiliki domain dan mengerti pengaturan DNS. Jangan aktifkan sebelum service dashboard berjalan, password admin tersimpan aman, dan kamu dapat mengelola firewall VPS.
+
+1. Buat record DNS `A` untuk subdomain (misalnya `dashboard.example.com`) yang mengarah ke IP VPS. Jika memakai record `AAAA`, pastikan IPv6 VPS benar-benar dikonfigurasi.
+2. Pasang Nginx dan Certbot:
+
+   ```bash
+   sudo apt-get update
+   sudo apt-get install -y nginx certbot python3-certbot-nginx
+   ```
+
+3. Buat konfigurasi HTTP sementara di `/etc/nginx/sites-available/androidvm-dashboard` (ganti nama domain):
+
+   ```nginx
+   server {
+       listen 80;
+       listen [::]:80;
+       server_name dashboard.example.com;
+       location / { return 404; }
+   }
+   ```
+
+4. Aktifkan dan periksa konfigurasi:
+
+   ```bash
+   sudo ln -s /etc/nginx/sites-available/androidvm-dashboard /etc/nginx/sites-enabled/androidvm-dashboard
+   sudo nginx -t
+   sudo systemctl reload nginx
+   ```
+
+5. Pastikan port 80 dapat dijangkau untuk validasi sertifikat, lalu jalankan:
+
+   ```bash
+   sudo certbot --nginx -d dashboard.example.com
+   ```
+
+6. Setelah sertifikat berhasil dibuat, gunakan contoh konfigurasi TLS dari [nginx/androidvm-dashboard.conf.example](nginx/androidvm-dashboard.conf.example). Ganti semua `dashboard.example.com` dengan domain milikmu, simpan sebagai konfigurasi site Nginx, lalu jalankan `sudo nginx -t` dan `sudo systemctl reload nginx`.
+
+7. Firewall publik hanya perlu mengizinkan SSH dari sumber tepercaya serta HTTP/HTTPS (80/443) bila diperlukan untuk domain dan pembaruan sertifikat. **Jangan membuka port 8766**; Nginx meneruskan trafik ke service yang tetap terikat ke loopback.
+
+Nginx template ini adalah titik awal, bukan audit keamanan menyeluruh. Gunakan password admin unik, jaga file kredensial, perbarui OS/Nginx, dan periksa pembaruan sertifikat. Jangan mengaktifkan HSTS sebelum HTTPS berfungsi dengan benar.
+
 ## Batasan saat ini
 
 - Tidak menyediakan Android system image.
