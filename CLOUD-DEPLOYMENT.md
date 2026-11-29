@@ -52,6 +52,27 @@ bash cloud-preflight.sh
 
 Skrip ini hanya membaca OS, arsitektur, CPU, RAM, storage, keberadaan tool, dan `/dev/kvm`. Hasil `/dev/kvm` yang tersedia bukan jaminan bahwa guest Android kompatibel atau dapat boot.
 
+## Akses tanpa domain melalui SSH Tunnel
+
+Untuk penggunaan pribadi sebelum memiliki domain, biarkan dashboard hanya mendengarkan pada `127.0.0.1:8766`. Dari komputer yang memiliki SSH client, jalankan:
+
+```bash
+ssh -N -L 8766:127.0.0.1:8766 USER@IP_VPS
+```
+
+Ganti `USER` dan `IP_VPS` dengan akun SSH dan alamat VPS milikmu. Biarkan sesi SSH tetap berjalan, lalu buka `http://127.0.0.1:8766` pada browser komputer tersebut. Masuk dengan username dan password admin dari instalasi service.
+
+Untuk memeriksa konfigurasi dasar di VPS:
+
+```bash
+cd /opt/Emulator-android
+sudo bash cloud-verify.sh
+```
+
+Skrip memeriksa status service, alamat listener loopback, izin file kredensial, dan respons HTTP tanpa login. Skrip tidak menampilkan password dan bukan pengganti audit keamanan. Jika ada pemeriksaan gagal, jangan membuka dashboard ke internet.
+
+Catatan: SSH Tunnel ini untuk komputer yang menjalankan perintah SSH. Untuk akses langsung dari browser HP tanpa aplikasi/klien SSH, nanti diperlukan opsi akses jarak jauh yang aman.
+
 ## 7. Opsi reverse proxy HTTPS dengan domain
 
 Bagian ini hanya untuk administrator VPS yang sudah memiliki domain dan mengerti pengaturan DNS. Jangan aktifkan sebelum service dashboard berjalan, password admin tersimpan aman, dan kamu dapat mengelola firewall VPS.
