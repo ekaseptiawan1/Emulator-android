@@ -72,3 +72,8 @@ Jalankan `bash ~/AndroidVM/vm-lifecycle-overview.sh` atau pilih menu dashboard 1
 ## Project Health Checker (read-only)
 
 Jalankan `bash ~/AndroidVM/vm-health-check.sh` atau pilih menu dashboard 11. Pemeriksaan memeriksa file proyek, dependensi, folder profil, key konfigurasi, rentang RAM/CPU/disk, dan disk image QEMU jika tersedia. Check tidak mengubah file.
+
+
+## Cloud server (Debian/Ubuntu)
+
+Helper `cloud-install.sh` menyiapkan dependensi dan helper proyek pada server Debian/Ubuntu berbasis apt. Jalankan setelah mengunduh/clone repositori: `sudo bash cloud-install.sh`. Script ini tidak mengatur firewall, akses publik, SSH, service web, atau menjalankan guest OS. Untuk helper dengan lokasi data default, gunakan `ANDROIDVM_HOME=/var/lib/AndroidVM` saat menjalankan script helper. Tinjau script sebelum menjalankannya pada server.
