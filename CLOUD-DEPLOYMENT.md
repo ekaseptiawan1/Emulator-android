@@ -44,6 +44,18 @@ Kemudian buka `http://127.0.0.1:8766` pada komputer pribadi. Ganti USER dan ALAM
 
 Jangan memasang reverse proxy publik, domain, atau HTTPS ke GUI ini sebelum lapisan autentikasi dan perlindungan request ditambahkan serta ditinjau. HTTPS saja tidak menggantikan autentikasi.
 
+## Pemeriksa ISO guest (read-only)
+
+Setelah menyalin ISO ke `/var/lib/AndroidVM/ISO`, jalankan:
+
+```bash
+sudo -u androidvm bash /var/lib/AndroidVM/guest-image-check.sh nama-file.iso
+```
+
+Di Termux, gunakan `bash ~/AndroidVM/guest-image-check.sh nama-file.iso`. Pemeriksa menampilkan identifikasi file, ukuran, SHA-256, arsitektur host, binary QEMU yang tersedia, dan akses KVM. Ia tidak memasang, mengubah, atau menjalankan ISO. Cocokkan SHA-256 dengan checksum yang diterbitkan sumber resmi sebelum mempertimbangkan media tersebut.
+
+Pemeriksaan metadata bukan validasi kompatibilitas guest. Jangan menganggap ISO Android x86_64 dapat berjalan di host ARM dengan akselerasi; arsitektur guest, firmware, machine type, dan dukungan virtualisasi harus cocok. Fitur ini belum menambahkan boot Android.
+
 ## Pemeriksaan kesiapan QEMU dari dashboard
 
 Dashboard menyediakan panel **Kesiapan QEMU** yang memeriksa secara read-only:
