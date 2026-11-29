@@ -98,3 +98,7 @@ Untuk mencoba akses tanpa domain, gunakan SSH Tunnel dan pemeriksaan keamanan da
 Untuk akses dashboard dari browser HP tanpa domain, gunakan `termux-ssh-tunnel.sh` setelah memasang OpenSSH di Termux. Lihat langkah lengkap di `CLOUD-DEPLOYMENT.md`.
 
 Panel Status perangkat kini juga menampilkan jumlah CPU logis dan load average host (1/5/15 menit), dengan pembaruan otomatis setiap 15 detik. Load average bukan persentase penggunaan CPU dan bukan metrik guest Android.
+
+## Panel kesiapan QEMU
+
+Web GUI memiliki panel read-only untuk memeriksa keberadaan QEMU system emulator, `qemu-img`, akses service ke `/dev/kvm`, serta inventaris ISO dan profil. Panel ini tidak menjalankan guest dan tidak menjamin kompatibilitas Android. Lihat `CLOUD-DEPLOYMENT.md` untuk pembaruan VPS.
