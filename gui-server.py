@@ -6,13 +6,13 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 BASE=Path(os.environ.get("ANDROIDVM_HOME", str(Path.home()/"AndroidVM")))
-VM_DIR=BASE/"VMs"
+VM_DIR=BASE/"VMs"\nISO_DIR=BASE/"ISO"\nISO_DIR.mkdir(parents=True,exist_ok=True)
 VM_DIR.mkdir(parents=True,exist_ok=True)
 NAME_RE=re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 PAGE=r"""<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Android VM Dashboard</title><style>
 body{font-family:system-ui;background:#111827;color:#e5e7eb;margin:0;padding:20px}main{max-width:850px;margin:auto}section{background:#1f2937;padding:18px;border-radius:12px;margin:16px 0}input,button{padding:10px;border-radius:8px;border:1px solid #4b5563;margin:5px;background:#111827;color:#eee}button{cursor:pointer;background:#2563eb}button.delete{background:#b91c1c}.vm{border-bottom:1px solid #475569;padding:12px 0}.muted{color:#9ca3af}#msg{white-space:pre-wrap}</style><main><h1>Android VM</h1><p class="muted">Dashboard lokal • pengelola profil dan disk kosong, bukan emulator Android penuh.</p>
 <section><h2>Buat profil</h2><form id="create"><input name="name" placeholder="Nama profil" required pattern="[A-Za-z0-9_-]{1,40}"><input name="ram" type="number" min="512" max="4096" value="1024" required><input name="cpu" type="number" min="1" max="4" value="1" required><input name="disk" type="number" min="4" max="64" value="8" required><button>Buat</button></form><small>RAM MB • CPU • Disk GB</small></section>
-<section><h2>Profil</h2><div id="list">Memuat...</div><button onclick="load()">Refresh</button></section><section><h2>Info</h2><p class="muted">Disk yang dibuat kosong dan belum berisi OS. Dashboard tidak memulai guest VM.</p><div id="msg"></div></section>
+<section><h2>Profil</h2><div id="list">Memuat...</div><button onclick="load()">Refresh</button></section><section><h2>Media ISO</h2><div id="isos">Memuat...</div><button onclick="loadIsos()">Refresh ISO</button><p class="muted">ISO dapat disalin melalui terminal media manager. GUI ini menampilkan inventaris dan ukuran.</p></section><section><h2>Info</h2><p class="muted">Disk yang dibuat kosong dan belum berisi OS. Dashboard tidak memulai guest VM.</p><div id="msg"></div></section>
 <script>
 async function load(){let r=await fetch('/api/vms');let j=await r.json();let el=document.getElementById('list');el.innerHTML=j.vms.length?j.vms.map(v=>'<div class="vm"><b>'+v.name+'</b><br>RAM '+v.ram+' MB • CPU '+v.cpu+' • Disk '+v.disk+' GB <br><small>'+v.disk_info+'</small><br><button class="delete" onclick="del(\''+v.name+'\')">Hapus profil</button></div>').join(''):'Belum ada profil.'}
 document.getElementById('create').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);let r=await fetch('/api/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(f))});let j=await r.json();document.getElementById('msg').textContent=j.message;load()};
