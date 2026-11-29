@@ -57,3 +57,8 @@ Gunakan `bash ~/AndroidVM/vm-config-editor.sh` untuk mengubah RAM (512-4096 MB) 
 ## Storage manager (read-only)
 
 Jalankan `bash ~/AndroidVM/vm-storage-manager.sh` atau pilih menu dashboard 8 untuk melihat total penggunaan folder, file disk virtual, inventaris ISO, dan ringkasan folder. Fitur ini tidak menghapus atau mengubah data.
+
+
+## Resource monitor (snapshot)
+
+Jalankan `bash ~/AndroidVM/vm-resource-monitor.sh` atau pilih menu dashboard 9. Menampilkan RAM host, uptime, storage, proses QEMU yang terdeteksi, dan PID records. Ini snapshot perangkat, bukan metrik guest dan bersifat read-only.
