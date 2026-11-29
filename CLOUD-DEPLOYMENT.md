@@ -54,6 +54,40 @@ Skrip ini hanya membaca OS, arsitektur, CPU, RAM, storage, keberadaan tool, dan 
 
 ## Akses tanpa domain melalui SSH Tunnel
 
+### Akses dari browser HP Android melalui Termux
+
+Kamu juga bisa membuat SSH Tunnel langsung dari HP Android, tanpa domain:
+
+1. Buka Termux dan pasang OpenSSH jika belum ada:
+
+   ```bash
+   pkg update
+   pkg install openssh git
+   ```
+
+2. Unduh atau perbarui repositori, lalu masuk ke foldernya:
+
+   ```bash
+   git clone https://github.com/ekaseptiawan1/Emulator-android.git
+   cd Emulator-android
+   ```
+
+   Jika folder repositori sudah ada, gunakan `git pull` dari dalam folder tersebut.
+
+3. Jalankan helper:
+
+   ```bash
+   bash termux-ssh-tunnel.sh
+   ```
+
+4. Masukkan akun dan alamat VPS saat diminta, misalnya `user@IP_VPS`. Pastikan fingerprint SSH cocok dengan fingerprint resmi VPS sebelum menerima koneksi pertama kali.
+5. Biarkan Termux tetap berjalan, lalu buka browser HP ke `http://127.0.0.1:8766`. Masukkan username dan password dashboard saat diminta.
+6. Untuk memutuskan koneksi, kembali ke Termux dan tekan Ctrl+C.
+
+Jika port lokal 8766 di HP sudah digunakan, jalankan `LOCAL_PORT=8767 bash termux-ssh-tunnel.sh`, lalu buka `http://127.0.0.1:8767`.
+
+Jangan bagikan password dashboard atau private key SSH. Helper tidak menyimpan kredensial; autentikasi SSH mengikuti konfigurasi OpenSSH di Termux.
+
 Untuk penggunaan pribadi sebelum memiliki domain, biarkan dashboard hanya mendengarkan pada `127.0.0.1:8766`. Dari komputer yang memiliki SSH client, jalankan:
 
 ```bash
