@@ -90,5 +90,5 @@ GUI Cloud memakai `ANDROIDVM_HOME` (default `/var/lib/AndroidVM`) dan port `8766
 
 Lihat [CLOUD-DEPLOYMENT.md](CLOUD-DEPLOYMENT.md) untuk panduan instalasi di VPS Debian/Ubuntu, pemeriksaan awal host, dan akses dashboard melalui SSH tunnel. Skrip `cloud-preflight.sh` melakukan pemeriksaan read-only OS, CPU, RAM, storage, dependensi, dan dukungan KVM.
 
-**Keamanan:** service cloud menyediakan HTTP Basic authentication dan pemeriksaan Origin untuk permintaan perubahan, tetapi tetap hanya bind ke `127.0.0.1:8766`. Gunakan SSH tunnel; jangan mengekspos port ini atau menghubungkan domain publik secara langsung. Untuk akses publik masih diperlukan reverse proxy TLS dan tinjauan keamanan.
+**Keamanan:** service cloud menyediakan HTTP Basic authentication dan pemeriksaan Origin untuk permintaan perubahan, tetapi tetap hanya bind ke `127.0.0.1:8766`. Gunakan SSH tunnel; jangan mengekspos port ini atau menghubungkan domain publik secara langsung. Panduan opsi domain HTTPS dengan Nginx dan Certbot tersedia di `CLOUD-DEPLOYMENT.md` serta contoh konfigurasi `nginx/androidvm-dashboard.conf.example`. Jangan membuka port backend 8766.
 
