@@ -110,3 +110,41 @@ Jalankan `bash ~/AndroidVM/guest-image-check.sh nama-file.iso` untuk melihat ide
 ## Perencana arsitektur guest
 
 Jalankan `bash ~/AndroidVM/guest-compat-plan.sh aarch64` atau `bash ~/AndroidVM/guest-compat-plan.sh x86_64` sesuai arsitektur image guest. Script membandingkan host/guest, QEMU, dan akses KVM tanpa menjalankan VM. Ini bukan jaminan kompatibilitas atau boot.
+
+
+## Menggunakan GitHub melalui SSH
+
+Gunakan SSH agar Git dapat mengakses repositori tanpa memasukkan token setiap kali melakukan operasi Git.
+
+### Termux
+```bash
+pkg update -y
+pkg install git openssh -y
+git clone git@github.com:ekaseptiawan1/Emulator-android.git
+cd Emulator-android
+bash github-ssh-setup.sh
+```
+
+Jika repositori sudah di-clone melalui HTTPS, masuk ke folder repositori lalu jalankan:
+```bash
+bash github-ssh-setup.sh
+```
+
+Script membuat SSH key Ed25519 khusus repositori, menampilkan public key, menguji autentikasi GitHub, lalu mengganti remote `origin` ke alamat SSH hanya jika autentikasi berhasil.
+
+### Tambahkan public key ke GitHub
+1. Salin isi public key yang ditampilkan script.
+2. Buka https://github.com/settings/keys
+3. Pilih **New SSH key**, beri judul perangkat, tempel public key, lalu simpan.
+4. Jalankan ulang `bash github-ssh-setup.sh` dari folder repositori.
+
+### VPS Debian/Ubuntu
+```bash
+sudo apt update
+sudo apt install -y git openssh-client
+git clone git@github.com:ekaseptiawan1/Emulator-android.git
+cd Emulator-android
+bash github-ssh-setup.sh
+```
+
+**Keamanan:** private key tersimpan di perangkat dan tidak boleh dikirim ke chat, repositori, atau siapa pun. Hanya public key berakhiran `.pub` yang boleh ditambahkan ke GitHub. Jika VPS dan Termux sama-sama perlu akses GitHub, buat key terpisah pada masing-masing perangkat. Script tidak mengunggah key dan tidak mengubah remote sebelum tes SSH berhasil.
