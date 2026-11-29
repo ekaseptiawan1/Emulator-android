@@ -13,16 +13,16 @@ PAGE=r"""<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewpo
 body{font-family:system-ui;background:#111827;color:#e5e7eb;margin:0;padding:20px}main{max-width:850px;margin:auto}section{background:#1f2937;padding:18px;border-radius:12px;margin:16px 0}input,button,select{padding:10px;border-radius:8px;border:1px solid #4b5563;margin:5px;background:#111827;color:#eee}button{cursor:pointer;background:#2563eb}.delete{background:#b91c1c}.vm{border-bottom:1px solid #475569;padding:12px 0}.muted{color:#9ca3af}#msg{white-space:pre-wrap}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111827;padding:12px;border-radius:8px;max-height:420px;overflow:auto}
 </style><main><h1>Android VM</h1><p class="muted">Dashboard lokal. Profil dan disk kosong; belum menjalankan guest.</p>
 <section><h2>Buat profil</h2><form id="create"><input name="name" placeholder="Nama profil" required pattern="[A-Za-z0-9_-]{1,40}"><input name="ram" type="number" min="512" max="4096" value="1024" required><input name="cpu" type="number" min="1" max="4" value="1" required><input name="disk" type="number" min="4" max="64" value="8" required><button>Buat</button></form><small>RAM MB • CPU • Disk GB</small></section>
-<section><h2>Status perangkat</h2><div id="system">Memuat...</div><button onclick="loadSystem()">Refresh status</button></section><section><h2>Status sesi VM</h2><div id="sessions">Memuat...</div><button onclick="loadSessions()">Refresh sesi</button><p class="muted">Status berdasarkan catatan PID; proses hidup belum tentu QEMU/guest.</p></section><section><h2>Profil</h2><div id="list">Memuat...</div><button onclick="load()">Refresh</button></section><section><h2>Media ISO</h2><div id="isos">Memuat...</div><button onclick="loadIsos()">Refresh ISO</button></section>
+<section><h2>Status perangkat</h2><div id="system">Memuat...</div><button onclick="loadSystem()">Refresh status</button></section><section><h2>Kesiapan QEMU</h2><div id="readiness">Memuat...</div><button onclick="loadReadiness()">Periksa kesiapan</button><p class="muted">Pemeriksaan read-only. Tidak menjalankan VM atau mengubah konfigurasi host.</p></section><section><h2>Status sesi VM</h2><div id="sessions">Memuat...</div><button onclick="loadSessions()">Refresh sesi</button><p class="muted">Status berdasarkan catatan PID; proses hidup belum tentu QEMU/guest.</p></section><section><h2>Profil</h2><div id="list">Memuat...</div><button onclick="load()">Refresh</button></section><section><h2>Media ISO</h2><div id="isos">Memuat...</div><button onclick="loadIsos()">Refresh ISO</button></section>
 <section><h2>Monitoring log</h2><select id="logname"></select><button onclick="loadLog()">Tampilkan log</button><div id="logview"><pre>Log belum dimuat.</pre></div><p class="muted">Menampilkan 100 baris terakhir file log profil; read-only.</p></section><section><h2>Pesan</h2><div id="msg"></div></section>
 <script>
-async function loadSystem(){try{let r=await fetch("/api/system");let j=await r.json();document.getElementById("system").innerHTML="OS: "+j.os+"<br>Arsitektur: "+j.arch+"<br>CPU logis: "+j.cpu_count+"<br>Load average (1/5/15 menit): "+j.load_average+"<br>Uptime: "+j.uptime+"<br>Memori: "+j.memory+"<br>Storage AndroidVM: "+j.storage;}catch(e){document.getElementById("system").textContent="Status tidak dapat dimuat.";}}
+async function loadReadiness(){try{let r=await fetch("/api/readiness");let j=await r.json();document.getElementById("readiness").innerHTML=j.checks.map(x=>"<div>"+(x.ok?"✓ ":"• ")+x.label+": "+x.detail+"</div>").join("")+"<p><b>"+j.summary+"</b></p>";}catch(e){document.getElementById("readiness").textContent="Pemeriksaan tidak dapat dimuat.";}}\nasync function loadSystem(){try{let r=await fetch("/api/system");let j=await r.json();document.getElementById("system").innerHTML="OS: "+j.os+"<br>Arsitektur: "+j.arch+"<br>CPU logis: "+j.cpu_count+"<br>Load average (1/5/15 menit): "+j.load_average+"<br>Uptime: "+j.uptime+"<br>Memori: "+j.memory+"<br>Storage AndroidVM: "+j.storage;}catch(e){document.getElementById("system").textContent="Status tidak dapat dimuat.";}}
 async function load(){let r=await fetch('/api/vms');let j=await r.json();let el=document.getElementById('list');el.innerHTML=j.vms.length?j.vms.map(v=>'<div class="vm"><b>'+v.name+'</b><br>RAM '+v.ram+' MB • CPU '+v.cpu+' • Disk '+v.disk+' GB<br><small>'+v.disk_info+'</small><br><button class="delete" onclick="del(\''+v.name+'\')">Hapus profil</button></div>').join(''):'Belum ada profil.';let s=document.getElementById('logname');s.innerHTML=j.vms.map(v=>'<option>'+v.name+'</option>').join('');}
 async function loadSessions(){let r=await fetch("/api/sessions");let j=await r.json();document.getElementById("sessions").innerHTML=j.items.length?j.items.map(v=>"<div class=vm><b>"+v.name+"</b><br>"+v.status+(v.pid?" • PID "+v.pid:"")+"</div>").join(""):"Belum ada profil."; }\nasync function loadIsos(){let r=await fetch('/api/isos');let j=await r.json();document.getElementById('isos').innerHTML=j.files.length?j.files.map(v=>'<div class="vm"><b>'+v.name+'</b><br><small>'+v.size+' • SHA256: '+v.sha256+'</small></div>').join(''):'Folder ISO kosong.'}
 async function loadLog(){let n=document.getElementById('logname').value;if(!n)return;let r=await fetch('/api/log?name='+encodeURIComponent(n));let j=await r.json();document.getElementById('logview').innerHTML='<pre></pre>';document.querySelector('#logview pre').textContent=j.message||j.log||'';}
 document.getElementById('create').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);let r=await fetch('/api/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(f))});let j=await r.json();document.getElementById('msg').textContent=j.message;load()};
 async function del(name){if(!confirm('Hapus profil '+name+' dan disk virtualnya?'))return;let r=await fetch('/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});let j=await r.json();document.getElementById('msg').textContent=j.message;load()}
-load();loadIsos();loadSystem();loadSessions();setInterval(loadSystem,15000);setInterval(loadSessions,15000);
+load();loadIsos();loadSystem();loadSessions();loadReadiness();setInterval(loadSystem,15000);setInterval(loadSessions,15000);
 </script></main></html>"""
 class Handler(BaseHTTPRequestHandler):
  def _auth_required(self):
@@ -58,6 +58,23 @@ class Handler(BaseHTTPRequestHandler):
   if not self._auth_gate():return
   route=urlparse(self.path).path
   if route=="/":return self.send(200,PAGE,"text/html; charset=utf-8")
+  if route=="/api/readiness":
+   checks=[]
+   qemu=shutil.which("qemu-system-x86_64") or shutil.which("qemu-system-aarch64")
+   checks.append({"label":"QEMU system emulator","ok":bool(qemu),"detail":qemu or "belum terpasang"})
+   qimg=shutil.which("qemu-img")
+   checks.append({"label":"qemu-img","ok":bool(qimg),"detail":qimg or "belum terpasang"})
+   kvm=Path("/dev/kvm")
+   kvm_ok=kvm.exists() and os.access(kvm,os.R_OK|os.W_OK)
+   kvm_detail="tersedia dan dapat diakses oleh service" if kvm_ok else ("ada, tetapi service tidak memiliki izin baca/tulis" if kvm.exists() else "tidak tersedia; KVM tidak terdeteksi")
+   checks.append({"label":"Akses KVM","ok":kvm_ok,"detail":kvm_detail})
+   iso_count=sum(1 for f in ISO_DIR.iterdir() if f.is_file() and f.suffix.lower()==".iso")
+   checks.append({"label":"Media ISO","ok":iso_count>0,"detail":str(iso_count)+" file ISO ditemukan"})
+   profile_count=sum(1 for d in VM_DIR.iterdir() if d.is_dir() and (d/"config").is_file())
+   checks.append({"label":"Profil VM","ok":profile_count>0,"detail":str(profile_count)+" profil tercatat"})
+   ready=all(x["ok"] for x in checks[:3])
+   summary="Host memiliki komponen dasar QEMU/KVM; kompatibilitas guest Android tetap perlu diuji." if ready else "Host belum memenuhi semua prasyarat dasar QEMU/KVM."
+   return self.send(200,{"checks":checks,"summary":summary})
   if route=="/api/system":
    try:
     secs=int(float(Path("/proc/uptime").read_text().split()[0]));up=f"{secs//86400} hari {(secs%86400)//3600} jam {(secs%3600)//60} menit"
