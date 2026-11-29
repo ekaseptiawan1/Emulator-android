@@ -28,8 +28,10 @@ class Handler(BaseHTTPRequestHandler):
   data=obj.encode() if isinstance(obj,str) else json.dumps(obj).encode()
   self.send_response(code);self.send_header("Content-Type",ctype);self.send_header("Content-Length",str(len(data)));self.end_headers();self.wfile.write(data)
  def do_GET(self):
-  if self.path=="/":return self.send(200,PAGE,"text/html; charset=utf-8")
-  if self.path=="/api/system":
+  from urllib.parse import urlparse,parse_qs
+  route=urlparse(self.path).path
+  if route=="/":return self.send(200,PAGE,"text/html; charset=utf-8")
+  if route=="/api/system":
    try:
     secs=int(float(Path("/proc/uptime").read_text().split()[0]));up=f"{secs//86400} hari {(secs%86400)//3600} jam {(secs%3600)//60} menit"
    except Exception:up="tidak tersedia"
@@ -39,7 +41,7 @@ class Handler(BaseHTTPRequestHandler):
    try:storage=f"{shutil.disk_usage(BASE).free//(1024**3)} GB tersedia"
    except Exception:storage="tidak tersedia"
    return self.send(200,{"os":platform.system(),"arch":platform.machine(),"uptime":up,"memory":memory,"storage":storage})
-  if self.path=="/api/vms":
+  if route=="/api/vms":
    items=[]
    for d in sorted(VM_DIR.iterdir()):
     cfg=d/"config"
@@ -53,7 +55,7 @@ class Handler(BaseHTTPRequestHandler):
      except Exception:info="disk image tersedia"
     items.append(dict(name=d.name,ram=vals.get("RAM","?"),cpu=vals.get("CPU","?"),disk=vals.get("DISK","?"),disk_info=info))
    return self.send(200,{"vms":items})
-  if self.path=="/api/sessions":
+  if route=="/api/sessions":
    items=[]
    for d in sorted(VM_DIR.iterdir()):
     if not d.is_dir() or not (d/"config").is_file():continue
@@ -70,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
      except Exception:status="catatan PID tidak dapat dibaca";pid=None
     items.append({"name":n,"status":status,"pid":pid})
    return self.send(200,{"items":items})
-  if self.path=="/api/isos":
+  if route=="/api/isos":
    items=[]
    for f in sorted(ISO_DIR.iterdir()):
     if f.is_file() and f.suffix.lower()==".iso":
@@ -78,8 +80,7 @@ class Handler(BaseHTTPRequestHandler):
      except Exception:size="?";digest="tidak tersedia"
      items.append(dict(name=f.name,size=size,sha256=digest))
    return self.send(200,{"files":items})
-  if self.path.startswith("/api/log?"):
-   from urllib.parse import urlparse,parse_qs
+  if route=="/api/log":
    n=parse_qs(urlparse(self.path).query).get("name",[""])[0]
    if not NAME_RE.fullmatch(n):return self.send(400,{"message":"Nama profil tidak valid"})
    p=LOG_DIR/(n+".log")
@@ -89,12 +90,13 @@ class Handler(BaseHTTPRequestHandler):
    return self.send(200,{"log":"\n".join(lines)})
   return self.send(404,{"message":"Not found"})
  def do_POST(self):
+  route=urlparse(self.path).path
   try:data=json.loads(self.rfile.read(int(self.headers.get("Content-Length",0))))
   except Exception:return self.send(400,{"message":"JSON tidak valid"})
   name=str(data.get("name",""))
   if not NAME_RE.fullmatch(name):return self.send(400,{"message":"Nama profil tidak valid"})
   d=VM_DIR/name
-  if self.path=="/api/create":
+  if route=="/api/create":
    try:ram=int(data.get("ram"));cpu=int(data.get("cpu"));size=int(data.get("disk"))
    except Exception:return self.send(400,{"message":"Parameter numerik tidak valid"})
    if not(512<=ram<=4096 and 1<=cpu<=4 and 4<=size<=64):return self.send(400,{"message":"Nilai di luar rentang"})
@@ -107,11 +109,12 @@ class Handler(BaseHTTPRequestHandler):
     return self.send(200,{"message":"Profil dan disk kosong dibuat; belum ada OS guest."})
    except Exception:
     shutil.rmtree(d,ignore_errors=True);return self.send(500,{"message":"Gagal membuat disk"})
-  if self.path=="/api/delete":
+  if route=="/api/delete":
    if not d.is_dir() or not (d/"config").exists():return self.send(404,{"message":"Profil tidak ditemukan"})
    shutil.rmtree(d);return self.send(200,{"message":"Profil dan disk dihapus"})
   return self.send(404,{"message":"Not found"})
  def log_message(self,*args):pass
 if __name__=="__main__":
- print("GUI: http://127.0.0.1:8765 (lokal; Ctrl+C untuk berhenti)")
- HTTPServer(("127.0.0.1",8765),Handler).serve_forever()
+ HOST=os.environ.get("GUI_HOST","127.0.0.1"); PORT=int(os.environ.get("GUI_PORT","8765"))
+ print(f"GUI: http://{HOST}:{PORT} (Ctrl+C untuk berhenti)")
+ HTTPServer((HOST,PORT),Handler).serve_forever()
