@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Local-only profile dashboard. Binds to loopback; profile/disk management only."""
+import json, os, re, subprocess
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+BASE=Path(os.environ.get("ANDROIDVM_HOME", str(Path.home()/"AndroidVM")))
+VM_DIR=BASE/"VMs"
+VM_DIR.mkdir(parents=True,exist_ok=True)
+NAME_RE=re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+PAGE=r"""<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Android VM Dashboard</title><style>
+body{font-family:system-ui;background:#111827;color:#e5e7eb;margin:0;padding:20px}main{max-width:850px;margin:auto}section{background:#1f2937;padding:18px;border-radius:12px;margin:16px 0}input,button{padding:10px;border-radius:8px;border:1px solid #4b5563;margin:5px;background:#111827;color:#eee}button{cursor:pointer;background:#2563eb}button.delete{background:#b91c1c}.vm{border-bottom:1px solid #475569;padding:12px 0}.muted{color:#9ca3af}#msg{white-space:pre-wrap}</style><main><h1>Android VM</h1><p class="muted">Dashboard lokal • pengelola profil dan disk kosong, bukan emulator Android penuh.</p>
+<section><h2>Buat profil</h2><form id="create"><input name="name" placeholder="Nama profil" required pattern="[A-Za-z0-9_-]{1,40}"><input name="ram" type="number" min="512" max="4096" value="1024" required><input name="cpu" type="number" min="1" max="4" value="1" required><input name="disk" type="number" min="4" max="64" value="8" required><button>Buat</button></form><small>RAM MB • CPU • Disk GB</small></section>
+<section><h2>Profil</h2><div id="list">Memuat...</div><button onclick="load()">Refresh</button></section><section><h2>Info</h2><p class="muted">Disk yang dibuat kosong dan belum berisi OS. Dashboard tidak memulai guest VM.</p><div id="msg"></div></section>
+<script>
+async function load(){let r=await fetch('/api/vms');let j=await r.json();let el=document.getElementById('list');el.innerHTML=j.vms.length?j.vms.map(v=>'<div class="vm"><b>'+v.name+'</b><br>RAM '+v.ram+' MB • CPU '+v.cpu+' • Disk '+v.disk+' GB <br><small>'+v.disk_info+'</small><br><button class="delete" onclick="del(\''+v.name+'\')">Hapus profil</button></div>').join(''):'Belum ada profil.'}
+document.getElementById('create').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);let r=await fetch('/api/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(f))});let j=await r.json();document.getElementById('msg').textContent=j.message;load()};
+async function del(name){if(!confirm('Hapus profil '+name+' dan disk virtualnya?'))return;let r=await fetch('/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});let j=await r.json();document.getElementById('msg').textContent=j.message;load()}
+load();
+</script></main></html>"""
+class Handler(BaseHTTPRequestHandler):
+ def send(self,code,obj,ctype="application/json"):
+  data=obj.encode() if isinstance(obj,str) else json.dumps(obj).encode()
+  self.send_response(code);self.send_header("Content-Type",ctype);self.send_header("Content-Length",str(len(data)));self.end_headers();self.wfile.write(data)
+ def do_GET(self):
+  if self.path=="/":return self.send(200,PAGE,"text/html; charset=utf-8")
+  if self.path=="/api/vms":
+   items=[]
+   for d in sorted(VM_DIR.iterdir()):
+    cfg=d/"config"
+    if not d.is_dir() or not cfg.is_file():continue
+    vals={}
+    for line in cfg.read_text(errors="ignore").splitlines():
+     if "=" in line:
+      k,v=line.split("=",1);vals[k]=v.strip().strip('"')
+    info="disk absent"
+    disk=d/"disk.qcow2"
+    if disk.exists():
+     try: info=subprocess.check_output(["qemu-img","info",str(disk)],stderr=subprocess.STDOUT,text=True,timeout=3).splitlines()[1].strip()
+     except Exception: info="disk image tersedia"
+    items.append(dict(name=d.name,ram=vals.get("RAM","?"),cpu=vals.get("CPU","?"),disk=vals.get("DISK","?"),disk_info=info))
+   return self.send(200,{"vms":items})
+  return self.send(404,{"message":"Not found"})
+ def do_POST(self):
+  try: data=json.loads(self.rfile.read(int(self.headers.get("Content-Length",0))))
+  except Exception:return self.send(400,{"message":"JSON tidak valid"})
+  name=str(data.get("name",""))
+  if not NAME_RE.fullmatch(name):return self.send(400,{"message":"Nama profil tidak valid"})
+  d=VM_DIR/name
+  if self.path=="/api/create":
+   try:ram=int(data.get("ram"));cpu=int(data.get("cpu"));size=int(data.get("disk"))
+   except Exception:return self.send(400,{"message":"Parameter numerik tidak valid"})
+   if not(512<=ram<=4096 and 1<=cpu<=4 and 4<=size<=64):return self.send(400,{"message":"Nilai di luar rentang"})
+   if d.exists():return self.send(409,{"message":"Profil sudah ada"})
+   if not shutil_which("qemu-img"):return self.send(400,{"message":"qemu-img tidak tersedia"})
+   d.mkdir()
+   try:
+    subprocess.run(["qemu-img","create","-f","qcow2",str(d/"disk.qcow2"),str(size)+"G"],check=True,timeout=30)
+    (d/"config").write_text("NAME="+name+"\nRAM="+str(ram)+"\nCPU="+str(cpu)+"\nDISK="+str(size)+"\n")
+    return self.send(200,{"message":"Profil dan disk kosong dibuat. Belum ada OS guest."})
+   except Exception as e:
+    import shutil;shutil.rmtree(d,ignore_errors=True)
+    return self.send(500,{"message":"Gagal membuat disk"})
+  if self.path=="/api/delete":
+   if not d.is_dir() or not (d/"config").exists():return self.send(404,{"message":"Profil tidak ditemukan"})
+   import shutil;shutil.rmtree(d);return self.send(200,{"message":"Profil dan disk dihapus"})
+  return self.send(404,{"message":"Not found"})
+ def log_message(self,*args):pass
+def shutil_which(x):
+ import shutil;return shutil.which(x)
+if __name__=="__main__":
+ print("GUI: http://127.0.0.1:8765  (hanya lokal; Ctrl+C untuk berhenti)")
+ HTTPServer(("127.0.0.1",8765),Handler).serve_forever()
