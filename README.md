@@ -62,3 +62,8 @@ Jalankan `bash ~/AndroidVM/vm-storage-manager.sh` atau pilih menu dashboard 8 un
 ## Resource monitor (snapshot)
 
 Jalankan `bash ~/AndroidVM/vm-resource-monitor.sh` atau pilih menu dashboard 9. Menampilkan RAM host, uptime, storage, proses QEMU yang terdeteksi, dan PID records. Ini snapshot perangkat, bukan metrik guest dan bersifat read-only.
+
+
+## VM Lifecycle Overview (read-only)
+
+Jalankan `bash ~/AndroidVM/vm-lifecycle-overview.sh` atau pilih menu dashboard 10 untuk ringkasan profil, konfigurasi, metadata disk, log, dan catatan PID. Overview bersifat read-only; tidak memulai atau menghentikan proses.
