@@ -96,3 +96,5 @@ Lihat [CLOUD-DEPLOYMENT.md](CLOUD-DEPLOYMENT.md) untuk panduan instalasi di VPS 
 Untuk mencoba akses tanpa domain, gunakan SSH Tunnel dan pemeriksaan keamanan dasar yang dijelaskan di `CLOUD-DEPLOYMENT.md`. Skrip pemeriksaan tersedia di `cloud-verify.sh` (jalankan dengan `sudo bash cloud-verify.sh`).
 
 Untuk akses dashboard dari browser HP tanpa domain, gunakan `termux-ssh-tunnel.sh` setelah memasang OpenSSH di Termux. Lihat langkah lengkap di `CLOUD-DEPLOYMENT.md`.
+
+Panel Status perangkat kini juga menampilkan jumlah CPU logis dan load average host (1/5/15 menit), dengan pembaruan otomatis setiap 15 detik. Load average bukan persentase penggunaan CPU dan bukan metrik guest Android.
