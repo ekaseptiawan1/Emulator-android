@@ -67,3 +67,8 @@ Jalankan `bash ~/AndroidVM/vm-resource-monitor.sh` atau pilih menu dashboard 9. 
 ## VM Lifecycle Overview (read-only)
 
 Jalankan `bash ~/AndroidVM/vm-lifecycle-overview.sh` atau pilih menu dashboard 10 untuk ringkasan profil, konfigurasi, metadata disk, log, dan catatan PID. Overview bersifat read-only; tidak memulai atau menghentikan proses.
+
+
+## Project Health Checker (read-only)
+
+Jalankan `bash ~/AndroidVM/vm-health-check.sh` atau pilih menu dashboard 11. Pemeriksaan memeriksa file proyek, dependensi, folder profil, key konfigurasi, rentang RAM/CPU/disk, dan disk image QEMU jika tersedia. Check tidak mengubah file.
