@@ -42,3 +42,8 @@ Web GUI menyediakan panel status read-only untuk arsitektur perangkat, uptime, m
 ## Monitoring log web
 
 Web GUI menampilkan panel Monitoring log dengan pemilih profil dan membaca hingga 100 baris terakhir dari `~/AndroidVM/logs/<nama-profil>.log`. Panel ini bersifat read-only; log belum tentu ada jika runner belum membuatnya. GUI tetap hanya terikat ke `127.0.0.1`.
+
+
+## Status sesi VM
+
+Panel web Status sesi VM membaca catatan PID profil secara read-only dan mencoba memeriksa apakah PID tersebut masih ada. PID hidup tidak membuktikan guest/QEMU aktif; hasil hanya indikator proses dan catatan PID.
