@@ -29,3 +29,5 @@ bash ~/AndroidVM/dashboard.sh
 
 
 ## Display runtime readiness check\n\nMenu dashboard pilihan 8 menjalankan `runtime-check.sh` untuk mendeteksi binary QEMU dan backend display yang terdeteksi. Pemeriksaan ini tidak menjalankan guest OS.\n
+
+## Guest ISO media manager\n\nDashboard menu 9 atau `bash ~/AndroidVM/guest-media.sh` membantu menyalin ISO ke `~/AndroidVM/ISO`, membuat inventaris, dan melihat SHA-256. Ini hanya mengelola media, bukan menjalankan guest. Pastikan ISO berasal dari sumber resmi dan perhatikan ruang penyimpanan.\n
