@@ -106,3 +106,7 @@ Web GUI memiliki panel read-only untuk memeriksa keberadaan QEMU system emulator
 ## Pemeriksa ISO guest
 
 Jalankan `bash ~/AndroidVM/guest-image-check.sh nama-file.iso` untuk melihat identifikasi file, ukuran, SHA-256, arsitektur host, QEMU yang tersedia, dan akses KVM. Ini pemeriksaan read-only, bukan validasi kompatibilitas atau boot guest.
+
+## Perencana arsitektur guest
+
+Jalankan `bash ~/AndroidVM/guest-compat-plan.sh aarch64` atau `bash ~/AndroidVM/guest-compat-plan.sh x86_64` sesuai arsitektur image guest. Script membandingkan host/guest, QEMU, dan akses KVM tanpa menjalankan VM. Ini bukan jaminan kompatibilitas atau boot.
